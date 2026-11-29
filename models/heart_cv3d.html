@@ -179,6 +179,15 @@ body.paused .g .v .num{display:inline} body.paused .g .v .rng{display:none}
   #legend{right:calc(46vw + 10px);bottom:48px}
   #chart{height:max(100%,360px)}
 }
+
+/* Website navigation: works independently of the 3D renderer. */
+header{z-index:4}
+.model-header-nav{display:flex;align-items:center;gap:8px 12px}
+.model-header-nav .eyebrow{flex:1;min-width:0;line-height:1.35}
+.model-back{pointer-events:auto;display:inline-flex;flex:none;align-items:center;min-height:32px;padding:5px 10px;gap:6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:500 12px/1.2 'IBM Plex Sans',system-ui,sans-serif;text-decoration:none;white-space:nowrap}
+.model-back:hover{border-color:var(--mute);text-decoration:underline;text-underline-offset:3px}
+.model-back:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+@media (max-width:860px){.model-back{min-height:44px}}
 </style>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
@@ -208,7 +217,10 @@ window.addEventListener('unhandledrejection', (e) => {
 </script>
 
 <header>
-  <div class="eyebrow">MuseEnGen · CV-3D · whole-heart run</div>
+  <div class="model-header-nav">
+    <a class="model-back" href="/#models"><span aria-hidden="true">&larr;</span> Back to models</a>
+    <div class="eyebrow">MuseEnGen · CV-3D · whole-heart run</div>
+  </div>
   <h1>Heart — 3D beat</h1>
   <div class="prov" id="prov"></div>
 </header>

@@ -481,6 +481,11 @@
     nav ul { order: 3; flex: 1 0 100%; margin-left: 0; justify-content: flex-start; }
     .theme-toggle { margin-left: auto; min-height: 44px; }
   }
+
+  /* Keep the model gallery heading below the sticky navigation on return. */
+  #models { scroll-margin-top: 6rem; }
+  @media (min-width: 481px) and (max-width: 720px) { #models { scroll-margin-top: 8rem; } }
+  @media (max-width: 480px) { #models { scroll-margin-top: 4.5rem; } }
 </style>
 </head>
 <body>

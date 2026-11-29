@@ -17,6 +17,8 @@ A single-page academic-style overview of the MuseEnGen project, including:
 
 ## Deployment
 
+When refreshing the generated model HTML, retain the website-only `.model-header-nav` / `.model-back` link and styles so visitors can return directly to `/#models`. The navigation does not change the embedded model data or scripts.
+
 Static site hosted via GitHub Pages. Domain: `museengen.com` (configured via CNAME).
 
 ## Claims boundary
