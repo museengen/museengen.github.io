@@ -13,7 +13,7 @@ A single-page academic-style overview of the MuseEnGen project, including:
 - AI ensemble development methodology
 - Claims boundary and privacy architecture
 - News and working document index
-- Interactive Physiological Models (`models/`): self-contained browser pages for the RESP lung–circulation, RENAL kidney and CEREB brain-perfusion research simulations. Each page is built from one recorded run by `tools/organ_view/*/build.py` in the model repository. The CV-3D heart page is held until the redistribution terms for its UK Biobank / Cardiac Atlas Project mesh are confirmed.
+- Interactive Physiological Models (`models/`): self-contained browser pages for the CV-3D heart, RESP lung–circulation, RENAL kidney and CEREB brain-perfusion research simulations. Each page is built from one recorded run by `tools/organ_view/*/build.py` in the model repository. The heart page (`--public-display-geometry`) draws the ventricles on the Schuler & Loewe (2021) mean biventricular shape (Zenodo doi:10.5281/zenodo.4419784, CC BY 4.0, adapted from Bai et al. 2015), not on the model's own mesh; attribution is on the page.
 
 ## Deployment
 

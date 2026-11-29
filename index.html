@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MuseEnGen — First-Principles Physiological Modeling</title>
 <meta name="description" content="MuseEnGen: Coupled ODE modeling of physiological degradation. The Cardio model outperforms Framingham across every major mortality endpoint on three independent cohorts without outcome fitting. Genetically validated. Open methodology.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=JetBrains+Mono:wght@400;500&family=DM+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
@@ -190,6 +193,9 @@
     font-family: 'JetBrains Mono', monospace;
     font-size: 0.82rem; color: var(--muted); text-align: center;
   }
+
+  .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 1.5rem 0; }
+  .table-wrap .layer-table { margin: 0; }
 
   .roadmap { position: relative; margin: 2rem 0; }
 
@@ -386,6 +392,11 @@
     nav ul { gap: 1rem; }
     nav { padding: 0.8rem 1.5rem; }
     footer { flex-direction: column; }
+    .layer-table { font-size: 0.82rem; }
+    .layer-table th { padding: 0.5rem 0.4rem; letter-spacing: 0.03em; }
+    .layer-table td { padding: 0.6rem 0.4rem; }
+    .layer-table td:first-child, .layer-table td:nth-child(2) { white-space: normal; }
+    .layer-table td:first-child { font-size: 0.75rem; }
   }
 
   @media (max-width: 480px) {
@@ -468,12 +479,14 @@
         <a class="explore" href="models/cereb_scenarios.html">Explore model &rarr;</a>
       </div>
     </article>
-    <article class="model-card pending">
+    <article class="model-card">
+      <a class="shot" href="models/heart_cv3d.html"><img src="models/thumbs/heart_cv3d.jpg" width="960" height="600" loading="lazy" alt="Screenshot of the Heart model page"></a>
       <div class="body">
         <h3>Heart &mdash; one beat in 3D</h3>
-        <div class="kind">CV-3D whole-heart simulation &middot; not yet published</div>
-        <p>A finite-element mesh of both ventricles, beating, coupled to a 0D circulation of atria, valves and vessels. It shows pressure, volume and flow waveforms against a literature human reference beat.</p>
-        <p class="status">The ventricle mesh comes from the UK Biobank healthy-reference shape atlas, distributed by the Cardiac Atlas Project. We will publish this page once its redistribution terms are confirmed. This mechanistic single-beat simulation is separate from the population-validated Cardio risk model below.</p>
+        <div class="kind">CV-3D whole-heart simulation</div>
+        <p>One beat of a finite-element biventricular heart model coupled to a 0D circulation of atria, valves and vessels. It shows pressure, volume and flow waveforms, valve timing and 0D gauges against a literature human reference beat.</p>
+        <p class="status">The ventricles are drawn on replacement display geometry, the openly licensed mean shape of Schuler &amp; Loewe (2021, CC&nbsp;BY&nbsp;4.0, after Bai et al. 2015), not on the model&rsquo;s own mesh. Wall motion is reconstructed and the activation colouring is schematic. This mechanistic single-beat simulation is separate from the population-validated Cardio risk model below.</p>
+        <a class="explore" href="models/heart_cv3d.html">Explore model &rarr;</a>
       </div>
     </article>
   </div>
@@ -497,7 +510,7 @@
 
   <h3>Multi-endpoint discrimination across three independent cohorts</h3>
 
-  <table class="layer-table">
+  <div class="table-wrap"><table class="layer-table">
     <thead>
       <tr>
         <th>Endpoint</th>
@@ -520,7 +533,7 @@
         <td class="num">0.664</td>
       </tr>
       <tr>
-        <td>Cerebrovascular/stroke</td>
+        <td>Cerebrovascular/<wbr>stroke</td>
         <td class="num">0.826</td>
         <td class="num">0.835</td>
         <td class="num">0.627</td>
@@ -544,7 +557,7 @@
         <td class="num-muted">&mdash;</td>
       </tr>
     </tbody>
-  </table>
+  </table></div>
 
   <p>
     The model beats Framingham on all-cause, cerebrovascular, heart disease, and hypertension-contributing
@@ -589,7 +602,7 @@
     clinical datasets from PhysioNet:
   </p>
 
-  <table class="layer-table">
+  <div class="table-wrap"><table class="layer-table">
     <thead>
       <tr>
         <th>Population</th>
@@ -606,7 +619,7 @@
         <td>Wearable patch matches invasive hemodynamics</td>
       </tr>
       <tr>
-        <td>Neurodegenerative diseases</td>
+        <td>Neuro&shy;degenerative diseases</td>
         <td class="num">64</td>
         <td class="num">90.4%</td>
         <td>Separates Parkinson&rsquo;s, Huntington&rsquo;s, ALS from gait</td>
@@ -630,7 +643,7 @@
         <td>System stays silent when nothing is wrong</td>
       </tr>
     </tbody>
-  </table>
+  </table></div>
 
   <p>
     The system&rsquo;s confidence self-calibrates with input richness: a 2-point accuracy&ndash;confidence
@@ -683,7 +696,7 @@
     &mdash; it cannot override PA safety decisions.
   </p>
 
-  <table class="layer-table">
+  <div class="table-wrap"><table class="layer-table">
     <thead>
       <tr><th>Layer</th><th>Latency</th><th>Function</th></tr>
     </thead>
@@ -704,7 +717,7 @@
         <td>Longitudinal modeling. Bounded prior updates. Ontology-grounded reasoning (BFO 2020 / SDAO). 12 disease disposition chains + 1 behavioral chain, all ensemble-reviewed.</td>
       </tr>
     </tbody>
-  </table>
+  </table></div>
 
   <h3>Design invariants</h3>
   <p>
