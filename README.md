@@ -6,8 +6,8 @@ Public website for [MuseEnGen](https://museengen.com) — first-principles physi
 
 A single-page academic-style overview of the MuseEnGen project, including:
 
-- The Cardio model: a 29-state coupled ODE validated on three independent cohorts (~40,000 adults)
-- Wearable monitoring validation across five clinical populations
+- HBM 2.0: mechanistic whole-body physiological modeling, current organ-model evidence and limitations
+- Exploratory wearable monitoring research
 - The Health Triad abstraction (Stability, Resilience, Wear)
 - System architecture (PA fast loop, MA slow loop, three-layer control hierarchy)
 - AI ensemble development methodology

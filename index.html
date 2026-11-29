@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MuseEnGen — First-Principles Physiological Modeling</title>
-<meta name="description" content="MuseEnGen: Coupled ODE modeling of physiological degradation. The Cardio model outperforms Framingham across every major mortality endpoint on three independent cohorts without outcome fitting. Genetically validated. Open methodology.">
+<meta name="description" content="MuseEnGen develops mechanistic, multiscale models of human physiology. Explore research simulations of the heart, lungs, kidneys and brain, and the HBM 2.0 whole-body modeling program.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -504,12 +504,13 @@
   <h1>MuseEnGen</h1>
   <p class="subtitle">First-Principles Physiological Modeling &middot; Mechanism Over Correlation</p>
   <p class="lede">
-    MuseEnGen develops coupled ODE models of physiological degradation, parameterized entirely
-    from published physiology and validated against population-scale data. The first instantiation &mdash;
-    the Cardio model &mdash; is a 29-state cardiovascular ODE that outperforms the Framingham Risk Score
-    across every major mortality endpoint on three independent cohorts totaling ~40,000 adults, without
-    any parameter fitted to outcome data.
-    <em>The method is general. Cardiovascular is where we proved it first.</em>
+    MuseEnGen develops mechanistic, multiscale models of human physiology to understand how the
+    body maintains stability, responds to disturbance and recovers. Our current research focuses on
+    the Human Body Model (HBM&nbsp;2.0): connecting cellular mechanisms, organ function and
+    physiological regulation within an integrated whole-body model.
+    We use published experimental evidence to formulate and test these models, with the long-term
+    goal of supporting individualized physiological state estimation and prediction.
+    <em>Mechanism is the starting point; experimental evidence determines what the models can claim.</em>
   </p>
 </header>
 
@@ -565,7 +566,7 @@
         <h3>Heart &mdash; one beat in 3D</h3>
         <div class="kind">CV-3D whole-heart simulation</div>
         <p>One beat of a finite-element biventricular heart model coupled to a 0D circulation of atria, valves and vessels. It shows pressure, volume and flow waveforms, valve timing and 0D gauges against a literature human reference beat.</p>
-        <p class="status">The ventricles are drawn on replacement display geometry, the openly licensed mean shape of Schuler &amp; Loewe (2021, CC&nbsp;BY&nbsp;4.0, after Bai et al. 2015), not on the model&rsquo;s own mesh. Wall motion is reconstructed and the activation colouring is schematic. This mechanistic single-beat simulation is separate from the population-validated Cardio risk model below.</p>
+        <p class="status">The ventricles are drawn on replacement display geometry, the openly licensed mean shape of Schuler &amp; Loewe (2021, CC&nbsp;BY&nbsp;4.0, after Bai et al. 2015), not on the model&rsquo;s own mesh. Wall motion is reconstructed and the activation colouring is schematic. This mechanistic single-beat simulation is distinct from the earlier exploratory Cardio risk model, whose validation claims have been withdrawn.</p>
         <a class="explore" href="models/heart_cv3d.html">Explore model &rarr;</a>
       </div>
     </article>
@@ -579,94 +580,82 @@
 
 <!-- ═══════════════════════════════════════ RESULTS ════════════════════════════════════ -->
 <section id="results">
-  <h2><span class="section-num">01</span>The Cardio Model: Results</h2>
+  <h2><span class="section-num">01</span>Human Body Model: Research and Results</h2>
   <p>
-    The Cardio model simulates five interacting physiological subsystems &mdash; arterial stiffening,
-    baroreflex decline, atherosclerotic plaque accumulation, cardiac reserve depletion, and renal
-    compensation &mdash; evolving over a 10-year window from initial conditions taken from a standard
-    blood panel. Every parameter comes from published physiological literature. No parameter was
-    fitted to mortality data. It encodes mechanism, not statistical correlation.
+    HBM&nbsp;2.0 is MuseEnGen&rsquo;s research program for whole-body physiological modeling.
+    Rather than treating organs as independent predictors of disease risk, we model the physical
+    and biological processes that generate their behavior: electrical activation, cellular
+    transport and metabolism, tissue mechanics, circulation, gas exchange and feedback regulation.
+    The objective is to understand how these processes interact to support the function of the
+    body, and how that support changes under physiological challenge.
+  </p>
+  <p>
+    We develop component models, check their equations and numerical behavior, compare their
+    responses with experimental measurements, and connect them through explicit physiological
+    interfaces. The model resolution is chosen for the scientific question being investigated,
+    from cellular and tissue dynamics to organ-level and whole-body interactions.
   </p>
 
-  <h3>Multi-endpoint discrimination across three independent cohorts</h3>
-
+  <h3>Current organ-model evidence</h3>
+  <p>
+    The four interactive visualizations above show selected recorded research simulations.
+    Their numerical checks and physiological qualification are distinct: a reproducible numerical
+    solution is necessary, but is not proof that the model accurately represents human physiology.
+  </p>
   <div class="table-wrap"><table class="layer-table">
     <thead>
       <tr>
-        <th>Endpoint</th>
-        <th>NHANES III<br>(1988&ndash;94)</th>
-        <th>Cont. NHANES<br>(1999&ndash;2010)</th>
-        <th>HRS<br>(50+, imputed)</th>
+        <th>Model</th>
+        <th>Research focus and demonstrated output</th>
+        <th>Limits of current evidence</th>
       </tr>
     </thead>
     <tbody>
       <tr>
-        <td>All-cause mortality</td>
-        <td class="num">0.820</td>
-        <td class="num">0.810</td>
-        <td class="num">0.777</td>
+        <td>CV-3D &middot; Heart</td>
+        <td>Cardiac electrical activation, contraction, valves and circulation. The displayed beat includes recorded pressure, volume and flow waveforms.</td>
+        <td>Comparison with a literature reference beat; displayed wall motion is reconstructed. Not a clinically validated heart model.</td>
       </tr>
       <tr>
-        <td>Heart disease</td>
-        <td class="num">0.834</td>
-        <td class="num">0.802</td>
-        <td class="num">0.664</td>
+        <td>RESP &middot; Lungs</td>
+        <td>Breathing mechanics, ventilation&ndash;perfusion, gas transport and respiratory feedback coupled to circulation.</td>
+        <td>The displayed resting configuration is numerically qualified; independent physiological qualification remains incomplete.</td>
       </tr>
       <tr>
-        <td>Cerebrovascular/<wbr>stroke</td>
-        <td class="num">0.826</td>
-        <td class="num">0.835</td>
-        <td class="num">0.627</td>
+        <td>RENAL &middot; Kidneys</td>
+        <td>Glomerular filtration, tubular transport, renal regulation and water reabsorption. The displayed high-vasopressin steady state produces urine at approximately 363&nbsp;mOsm/kg.</td>
+        <td>Below the 800&ndash;1200&nbsp;mOsm/kg concentration target. The low-vasopressin case has not converged in the displayed study.</td>
       </tr>
       <tr>
-        <td>Walking difficulty</td>
-        <td class="num-muted">&mdash;</td>
-        <td class="num-muted">&mdash;</td>
-        <td class="num">0.636</td>
-      </tr>
-      <tr>
-        <td>ADL difficulty</td>
-        <td class="num-muted">&mdash;</td>
-        <td class="num-muted">&mdash;</td>
-        <td class="num">0.603</td>
-      </tr>
-      <tr>
-        <td>&Delta; vs Framingham (all-cause)</td>
-        <td class="num" style="color:var(--triad-s)">+0.021</td>
-        <td class="num" style="color:var(--triad-s)">+0.027</td>
-        <td class="num-muted">&mdash;</td>
+        <td>CEREB &middot; Brain</td>
+        <td>Cerebral circulation, vascular regulation and oxygen delivery during five modeled physiological challenges.</td>
+        <td>Coupled research simulations are available; physiological qualification remains incomplete.</td>
       </tr>
     </tbody>
   </table></div>
 
+  <h3>From organ models to whole-body physiology</h3>
   <p>
-    The model beats Framingham on all-cause, cerebrovascular, heart disease, and hypertension-contributing
-    mortality. It also identifies existing conditions from a blood panel alone: congestive heart failure
-    (C&nbsp;=&nbsp;0.777), prior myocardial infarction (0.788), prior stroke (0.793). The physiological
-    trajectory reads accumulated damage, not just future risk.
-  </p>
-
-  <h3>A mechanistic discovery</h3>
-  <div class="highlight-box">
-    Arterial compliance alone discriminates diabetes-contributing mortality at C&nbsp;=&nbsp;0.867 &mdash;
-    dramatically higher than the full 5-component composite. Diabetes kills primarily through vascular
-    stiffening (AGE crosslinking, glycocalyx degradation), and compliance is the direct ODE readout of
-    that mechanism. This is not a correlation finding &mdash; it is a mechanistic decomposition revealing
-    that a specific damage category is the dominant pathway for a specific cause of death.
-  </div>
-
-  <h3>Genetically validated</h3>
-  <p>
-    LD Score Regression shows the five subsystem traits are genetically independent &mdash; near-zero
-    pairwise genetic correlations between blood pressure, lipids, kidney function, diabetes susceptibility,
-    and heart rate. They are built by different genes but coupled by physiology. The ODE captures that
-    physiological coupling, and that coupling is where the discrimination lives.
+    The integration effort connects organ systems through shared physical quantities, including
+    blood pressure, blood flow and transport of gases and solutes. An important research target
+    is to predict whether cardiovascular and respiratory function can sustain the metabolic
+    requirements of critical organs, particularly the brain, under changing conditions.
+    These are research objectives, not established predictive capabilities.
   </p>
   <p>
-    If the traits were genetically correlated, a skeptic could argue the model is measuring shared genetic
-    risk through five windows. The near-zero correlations prove otherwise. Mendelian Randomization adds
-    causal directionality: kidney function causes blood pressure (p&nbsp;=&nbsp;8.4&times;10<sup>&minus;97</sup>),
-    not the reverse. The model captures physiological signal that genetics alone cannot see.
+    A fully qualified, individualized whole-body model has not yet been established.
+    We distinguish mathematical and numerical verification, comparison with physiological
+    evidence, and validation for a particular intended use.
+  </p>
+
+  <h3>Correction to earlier cardiovascular research</h3>
+  <p>
+    Our earlier exploratory 29-state Cardio model is distinct from the current CV-3D heart
+    and HBM&nbsp;2.0 research. In July 2026, following a source-code audit, we withdrew
+    the earlier mortality-prediction, comparative-discrimination, chronic-damage and external-validation
+    claims. The audit identified deficiencies in tracing reported results to model execution,
+    as well as a timebase inconsistency. The historical results are retained for research
+    transparency, but do not establish the validity of the current models.
   </p>
 </section>
 
@@ -676,10 +665,11 @@
 <section id="monitoring">
   <h2><span class="section-num">02</span>Wearable Monitoring: From Prediction to Observation</h2>
   <p>
-    The Cardio model predicts physiological trajectories from a static blood panel. A wearable monitoring
-    layer checks those predictions against reality in real time. The discrepancy between prediction and
-    observation is the clinically informative signal. We validated this monitoring layer on five open-access
-    clinical datasets from PhysioNet:
+    A complementary research effort develops wearable-based physiological state estimation.
+    Its goal is to compare model predictions with observations, characterize uncertainty and
+    identify changes in physiological state. The following figures are historical reports from
+    earlier exploratory studies using five open-access PhysioNet datasets, not clinical
+    validation of HBM&nbsp;2.0 or a deployed monitoring system:
   </p>
 
   <div class="table-wrap"><table class="layer-table">
@@ -726,10 +716,9 @@
   </table></div>
 
   <p>
-    The system&rsquo;s confidence self-calibrates with input richness: a 2-point accuracy&ndash;confidence
-    gap with rich signals (ECG + seismocardiogram), widening to 12 points with thin signals (foot pressure
-    only), and silence with healthy subjects. This self-calibrating behavior emerges from the architecture,
-    not from training. Accurate when it can be, honest when it can&rsquo;t be, silent when it should be.
+    A central research objective is for uncertainty estimates to reflect the quality and richness of
+    available observations. The reported pilot results are exploratory; their generalization
+    and the clinical performance of the monitoring architecture require further validation.
   </p>
 </section>
 
@@ -816,8 +805,8 @@
   <p>
     MuseEnGen is developed using a structured multi-model AI ensemble workflow &mdash; a novel engineering
     methodology that treats frontier AI models as specialized co-architects with strict role boundaries.
-    The pattern has been validated across 35+ architectural decisions, 40+ governance artifacts, a 90+ file
-    specification suite, and the Cardio model&rsquo;s full external validation cycle.
+    The workflow is applied to physiological model development, independent mathematical and
+    biological review, numerical verification and engineering implementation.
   </p>
 
   <div class="ensemble-grid">
@@ -840,10 +829,8 @@
   </div>
 
   <p>
-    A human decision-maker retains full authority over all merges, invariants, and design choices. The Cardio
-    model and its external validation were completed in approximately 36 hours using this workflow. The
-    methodology is described in detail in the documents below and is offered as a transferable pattern
-    for any engineering team.
+    A human decision-maker retains full authority over design choices and the interpretation of
+    scientific evidence. The methodology is described in the working documents below.
   </p>
 </section>
 
@@ -887,30 +874,15 @@
 
   <div class="pub-list">
     <div class="pub-entry">
-      <div class="pub-title">The Cardio Model: A First-Principles ODE That Outperforms Framingham</div>
+      <div class="pub-title">HBM 2.0: Whole-Body Physiological Modeling</div>
       <div class="pub-meta">
-        Jeff Hall &middot; May 2026 &middot; Technical overview
-        <span class="pub-tag">Results</span>
-        <span class="pub-tag">In preparation</span>
+        August 2026 &middot; Architecture and working specification
+        <span class="pub-tag">Research</span>
       </div>
       <p class="pub-desc">
-        29-state coupled ODE, 5 physiological subsystems, validated on three independent cohorts (~40,000 adults),
-        multi-endpoint portfolio, genetic triangulation, compliance-diabetes mechanistic discovery. Preprint with full
-        equations, parameter provenance, and reproducible validation code forthcoming.
-      </p>
-    </div>
-
-    <div class="pub-entry">
-      <div class="pub-title">Genetic Triangulation of a First-Principles Cardiovascular ODE</div>
-      <div class="pub-meta">
-        Jeff Hall &middot; 2026 &middot; Methods paper
-        <span class="pub-tag">Results</span>
-        <span class="pub-tag">In preparation</span>
-      </div>
-      <p class="pub-desc">
-        LD Score Regression and Mendelian Randomization reveal that the ODE couples genetically
-        independent traits through physiological dynamics. The model captures signal that genetics
-        alone cannot see. Standalone methodological contribution.
+        A compositional architecture for connecting physiological component models through
+        explicit interfaces, with defined physical quantities, timebases and evidence requirements.
+        Scientific qualification of individual components and their couplings is ongoing.
       </p>
     </div>
 
@@ -918,13 +890,13 @@
       <div class="pub-title">Self-Calibrating Wearable Monitoring Across Clinical Populations</div>
       <div class="pub-meta">
         Jeff Hall &middot; 2026 &middot; Validation paper
-        <span class="pub-tag">Results</span>
+        <span class="pub-tag">Exploratory</span>
         <span class="pub-tag">In preparation</span>
       </div>
       <p class="pub-desc">
-        Five clinical datasets, 1,500+ subjects, five sensor modalities. The monitoring system&rsquo;s
-        confidence scales with signal richness and produces zero false alarms on 1,087 healthy controls.
-        Architecture-driven self-trust, not trained calibration.
+        Earlier exploratory work using five clinical datasets and multiple sensor modalities.
+        The study investigates how observation quality affects confidence in physiological state estimation.
+        The reported pilot outcomes do not constitute clinical validation.
       </p>
     </div>
 
@@ -963,47 +935,41 @@
   <h2><span class="section-num">08</span>News</h2>
 
   <div class="news-entry">
-    <div class="news-date">May 2026</div>
-    <div class="news-headline">Genetic validation confirms mechanism over correlation</div>
+    <div class="news-date">November 2026</div>
+    <div class="news-headline">Four interactive physiological model demonstrations released</div>
     <p class="news-body">
-      LD Score Regression and Mendelian Randomization analysis demonstrates that the Cardio model&rsquo;s
-      five subsystem traits are genetically independent. The ODE couples traits built by different genes
-      through physiological dynamics &mdash; capturing signal that genetics alone cannot see. Causal
-      directionality confirmed: kidney function drives blood pressure, not the reverse.
+      Explore recorded research simulations of the heart, lungs and circulation, kidneys and
+      brain. The visualizations distinguish recorded model output from reconstructed or
+      schematic anatomy and disclose limitations of the current evidence.
+    </p>
+  </div>
+
+  <div class="news-entry">
+    <div class="news-date">August 2026</div>
+    <div class="news-headline">HBM 2.0 whole-body modeling architecture established</div>
+    <p class="news-body">
+      The research program moves toward composition of mechanistic physiological components
+      through explicit interfaces. Model development, numerical verification and experimental
+      qualification remain active research.
+    </p>
+  </div>
+
+  <div class="news-entry">
+    <div class="news-date">July 2026</div>
+    <div class="news-headline">Earlier Cardio validation claims withdrawn</div>
+    <p class="news-body">
+      Following a source-code audit, earlier cardiovascular mortality and external-validation
+      claims were withdrawn pending reconstruction and independent verification.
+      Historical results do not establish the validity of HBM&nbsp;2.0.
     </p>
   </div>
 
   <div class="news-entry">
     <div class="news-date">May 2026</div>
-    <div class="news-headline">Third independent cohort validates on HRS (50+)</div>
+    <div class="news-headline">Exploratory wearable monitoring studies</div>
     <p class="news-body">
-      The Cardio model validates on the Health and Retirement Study with two imputed inputs, achieving
-      C&nbsp;=&nbsp;0.777 for all-cause mortality in adults 50+. Imputation sensitivity of 0.002 confirms
-      discrimination lives in the vascular/autonomic/plaque subsystems. New functional endpoints validated:
-      walking difficulty and ADL difficulty.
-    </p>
-  </div>
-
-  <div class="news-entry">
-    <div class="news-date">May 2026</div>
-    <div class="news-headline">Wearable monitoring pilots complete: five populations, zero false alarms</div>
-    <p class="news-body">
-      Five open-access clinical datasets validated: heart failure with catheter ground truth (95.3%),
-      neurodegenerative disease separation (90.4%), frailty severity prediction (83.1%),
-      Parkinson&rsquo;s gait discrimination (69.8%), and a 1,087-person healthy negative control
-      with zero false alarms and 12.8% mean activation.
-    </p>
-  </div>
-
-  <div class="news-entry">
-    <div class="news-date">May 2026</div>
-    <div class="news-headline">Multi-endpoint portfolio: not a CVD predictor, a general-purpose risk engine</div>
-    <p class="news-body">
-      The Cardio model beats Framingham on all-cause, cerebrovascular, heart disease, and
-      hypertension-contributing mortality. Cross-sectional discrimination of existing conditions:
-      CHF (0.777), prior MI (0.788), prior stroke (0.793). The compliance-diabetes finding
-      (C&nbsp;=&nbsp;0.867 for diabetes mortality from arterial stiffness alone) is a standalone
-      mechanistic discovery.
+      Earlier pilot analyses examined five open-access datasets across multiple populations
+      and sensor modalities. These are exploratory results, not clinical validation.
     </p>
   </div>
 
