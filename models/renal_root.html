@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MEG RENAL — concentrating kidney</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#ffffff;--ink:#1d1b19;--mute:#6f6a64;--dim:#a29c95;--line:rgba(0,0,0,.12);--panel:rgba(255,255,255,.82);--shadow:0 1px 2px rgba(255,255,255,.9);--chartbg:linear-gradient(to top,rgba(255,255,255,.97) 0%,rgba(255,255,255,.9) 70%,rgba(255,255,255,0) 100%);--btn:rgba(0,0,0,.05);--btnh:rgba(0,0,0,.1);--seg:rgba(0,0,0,.09)}
+body.dark{--bg:#0b0a0a;--ink:#ece6e0;--mute:#8e8780;--dim:#5d5853;--line:rgba(255,255,255,.1);--panel:rgba(16,13,13,.72);--shadow:0 1px 3px #000;--chartbg:linear-gradient(to top,rgba(8,7,7,.96) 0%,rgba(8,7,7,.82) 70%,rgba(8,7,7,0) 100%);--btn:rgba(255,255,255,.06);--btnh:rgba(255,255,255,.12);--seg:rgba(255,255,255,.11)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:'IBM Plex Sans',system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+#gl{position:fixed;inset:0;width:100vw;height:100vh;display:block;touch-action:none;outline:none}
+header{position:fixed;left:22px;top:18px;max-width:min(560px,52vw);pointer-events:none}
+.eyebrow{font:500 10.5px/1 'IBM Plex Mono',ui-monospace,monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+h1{font-size:21px;font-weight:600;letter-spacing:-.01em;margin:7px 0 8px}
+.prov{font:11.5px/1.55 'IBM Plex Mono',ui-monospace,monospace;color:var(--mute);text-shadow:var(--shadow)}
+.prov b{color:var(--ink);font-weight:500}
+.ok{color:#2f8a55} body.dark .ok{color:#8fd3a8}
+.warn{color:#b9741c} body.dark .warn{color:#e9b16a}
+.prov a{pointer-events:auto;color:var(--ink);text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+#readout{position:fixed;right:22px;top:18px;text-align:right;pointer-events:none}
+#phaseName{font-size:19px;font-weight:500;margin-top:7px}
+#readMeta{font:11.5px/1.65 'IBM Plex Mono',ui-monospace,monospace;color:var(--mute);margin-top:4px;white-space:pre;text-shadow:var(--shadow)}
+#panel{position:fixed;right:18px;bottom:226px;width:250px;padding:14px 14px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+#panel.closed .body{display:none}
+.phead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+#panel.closed .phead{margin-bottom:0}
+.iconbtn{background:none;border:0;color:var(--mute);font:500 10.5px 'IBM Plex Mono',monospace;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;padding:2px 0}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.lbl{font:500 10.5px/1 'IBM Plex Mono',ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.stack{margin:0 0 13px}
+.seg{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;margin-top:6px}
+.seg button{flex:1;background:transparent;color:var(--mute);border:0;padding:6px 0;font:11.5px 'IBM Plex Mono',monospace;cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.on{background:var(--seg);color:var(--ink)}
+.btns{display:flex;gap:8px;margin-bottom:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--btn);border:1px solid var(--line);color:var(--ink);border-radius:6px;padding:7px 10px;font:500 12px 'IBM Plex Sans',sans-serif;cursor:pointer;flex:1;white-space:nowrap}
+.btn:hover{background:var(--btnh)}
+.btn.primary{background:var(--ink);color:var(--bg);border-color:transparent;font-weight:600}
+.togs{display:flex;flex-wrap:wrap;gap:8px 14px;margin:2px 0 0}
+.tog{display:flex;align-items:center;gap:6px;font:12px 'IBM Plex Sans',sans-serif;color:var(--ink);cursor:pointer;user-select:none}
+.tog input{margin:0}
+#legend{position:fixed;left:22px;bottom:226px;font:11px/1.5 'IBM Plex Mono',monospace;color:var(--mute);pointer-events:none;text-shadow:var(--shadow)}
+#legend .bar{width:200px;height:9px;border-radius:2px;margin:5px 0 3px;border:1px solid var(--line)}
+#legend .ticks{display:flex;justify-content:space-between;width:200px}
+#chartWrap{position:fixed;left:0;right:0;bottom:0;height:214px;padding:0 18px 10px;background:var(--chartbg);pointer-events:none}
+#chart{width:100%;height:100%;display:block}
+#labels{position:fixed;inset:0;pointer-events:none}
+.tag{position:absolute;left:0;top:0;font:11px 'IBM Plex Mono',ui-monospace,monospace;color:var(--ink);white-space:nowrap;letter-spacing:.02em;text-shadow:var(--shadow),0 0 6px var(--bg);will-change:transform,opacity;padding-left:11px}
+.tag::before{content:'';position:absolute;left:0;top:50%;width:5px;height:5px;margin-top:-2.5px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 2px var(--bg)}
+.tag small{display:block;font-size:10px;color:var(--mute);margin-top:1px}
+.tag.l{padding-left:0;padding-right:11px;text-align:right}
+.tag.l::before{left:auto;right:0}
+.tag.z{font-size:10.5px;color:var(--mute);padding-left:0}
+.tag.z::before{display:none}
+#details{position:fixed;left:22px;top:160px;width:min(680px,calc(100vw - 300px));max-height:calc(100vh - 400px);overflow:auto;padding:14px 16px;border:1px solid var(--line);border-radius:10px;background:var(--panel);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);font:11.5px/1.55 'IBM Plex Mono',monospace;color:var(--mute);display:none;z-index:5}
+#details b{color:var(--ink);font-weight:500}
+#details table{border-collapse:collapse;width:100%;margin-top:6px}
+#details td{padding:2px 6px 2px 0;vertical-align:top;border-top:1px solid var(--line)}
+#details td.n{text-align:right;white-space:nowrap;color:var(--ink)}
+#loading{position:fixed;inset:0;display:grid;place-items:center;font:500 11px 'IBM Plex Mono',monospace;color:var(--mute);letter-spacing:.16em;text-transform:uppercase;pointer-events:none}
+@media (max-width:760px){
+  #details{left:10px;right:10px;top:120px;width:auto;max-height:calc(100dvh - 165px);z-index:10;}
+  header{max-width:calc(100vw - 40px);left:16px;top:14px}
+  h1{font-size:18px}
+  .prov{font-size:10.5px}
+  #readout{display:none}
+  #panel{right:10px;bottom:150px;width:220px}
+  #panel.closed{width:auto}
+  #panel.closed .phead{gap:16px}
+  .tag{white-space:normal;width:max-content;max-width:118px}
+  .tag.s,.tag.z{white-space:nowrap;max-width:none}
+  .tag{font-size:10px}
+  .tag small{display:none}
+  #chartWrap{height:140px;padding:0 10px 8px}
+  #legend{display:none}
+}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<canvas id="gl" tabindex="0"></canvas>
+<div id="labels"></div>
+<div id="loading">Loading RENAL root…</div>
+<header>
+  <div class="eyebrow">MuseEnGen · RENAL · human kidney, steady state</div>
+  <h1>Kidney — concentrating urine</h1>
+  <div class="prov" id="prov"></div>
+</header>
+<div id="details"></div>
+<div id="readout">
+  <div class="eyebrow">Accepted root · high AVP</div>
+  <div id="phaseName">—</div>
+  <div id="readMeta"></div>
+</div>
+<div id="legend"></div>
+<aside id="panel">
+  <div class="phead"><span class="lbl">Controls</span><button class="iconbtn" id="panelToggle">Hide</button></div>
+  <div class="body">
+    <div class="btns">
+      <button class="btn primary" id="play">Pause</button>
+      <button class="btn" id="resetView">Reset view</button>
+    </div>
+    <div class="stack">
+      <div class="row"><span class="lbl">Tissue colour</span></div>
+      <div class="seg" id="modeSeg"><button data-m="osm" class="on">Osmolality</button><button data-m="urea">Urea</button><button data-m="po2">PO₂</button></div>
+    </div>
+    <div class="togs">
+      <label class="tog"><input type="checkbox" id="fluidOn" checked>Tubular fluid</label>
+      <label class="tog"><input type="checkbox" id="labelsOn" checked>Labels</label>
+      <label class="tog"><input type="checkbox" id="rotateOn">Rotate</label>
+      <label class="tog"><input type="checkbox" id="darkOn">Dark</label>
+    </div>
+  </div>
+</aside>
+<div id="chartWrap"><canvas id="chart"></canvas></div>
+
+<script type="application/json" id="organ-data">{"schema":"meg-renal-root-view/v1","provenance":{"read_at_commit":"475a72a56d718f61a30c67d8cdc2ed70affab747","commit_ref":"research/RENAL-WATER-REABSORPTION-081","inputs":[{"name":"replay","path":"docs/research/renal/water_reabsorption_081_evidence/coupled/HIGH/independent_replay.json","sha256":"6732681e78f3cd833af7fb0b0a3fb100bb01bd8437159aadfc31b818a4215ffa"},{"name":"balance","path":"docs/research/renal/water_reabsorption_081_evidence/coupled/HIGH/balance.json","sha256":"acf0d75c4686f732c594358feab3c05a9801d9056a18f0abe606cbb81286c048"},{"name":"run_summary","path":"docs/research/renal/water_reabsorption_081_evidence/coupled/HIGH/run_summary.json","sha256":"c1b720f82149044adbce07867c734f7ac35532ffa378bf7f6f6f4c4967bd4fc4"},{"name":"profile","path":"docs/research/renal/water_reabsorption_081_evidence/profiles/HIGH_081.json","sha256":"3c03fd43edc76f95723ba9bffd3212ad876219c533e6d477779cd8a45168a012"},{"name":"report","path":"docs/research/renal/water_reabsorption_081_evidence/report.md","sha256":"6d3dd6b44ffea61fb18efbfb75f5433ac65d6b93235909c31d1f459f91f6ba99"}],"max_residual":9.190268928479246e-08,"tolerance":1e-07,"env":{"RENAL_HUMAN_STAGE_CONTINUATION":null,"renal_rt_so_sha256":"db53649e962c67a86934c6d6f2169a72d41074fb50263ca0f1f54ba6d4909617","geometry":"coalescence_cube_075","lam":"1.0","k_adaptation":"principal_cell_076","a":"0.0","ic_ndcbe":"off","ic_ae4":"off","im_thin_limb":"solute_selective_079","tahl_urea":"urea_selective_080","cd_water":"omcd_assay_081"},"solve_s":576.8626821170328,"checks":[{"check":"HIGH root accepted; replay residual \u2264 tolerance 1e-7","expected":[1.0,1.0],"got":[1.0,1.0],"tol":0,"pass":true},{"check":"run converged; repair mode omcd_assay_081 active","expected":[1.0,1.0],"got":[1.0,1.0],"tol":0,"pass":true},{"check":"balance computed on the same replayed root (max residual)","expected":0.0,"got":0.0,"tol":0,"pass":true},{"check":"filtered volume flow = GFR (\u00b5L/min)","expected":72944.11385,"got":72944.11385,"tol":1e-06,"pass":true},{"check":"final station volume flow = urine flow (\u00b5L/min)","expected":1405.30944,"got":1405.30944,"tol":1e-06,"pass":true},{"check":"final station osmolar / volume flow = urine osmolality","expected":363.47918,"got":363.47918,"tol":1e-06,"pass":true},{"check":"profile re-march reproduces the stored urine (\u00b5L/min, mOsm)","expected":[1405.30944,363.47918,1405.30944,363.47918],"got":[1405.30944,363.47918,1405.30944,363.47918],"tol":1e-09,"pass":true},{"check":"fraction of filtrate = station flow / filtered flow (13 stations)","expected":[1.0,0.29292,0.23566,0.19278,0.19242,0.19195,0.19081,0.18906,0.07073,0.05081,0.02574,0.0222,0.01927],"got":[1.0,0.29292,0.23566,0.19278,0.19242,0.19195,0.19081,0.18906,0.07073,0.05081,0.02574,0.0222,0.01927],"tol":1e-12,"pass":true},{"check":"material ledgers close (worst species, mol/s)","expected":0.0,"got":0.0,"tol":1e-12,"pass":true},{"check":"gate values = replay outputs (12 gates)","expected":[72944.11385,554908.17205,0.23474,1405.30944,363.47918,6.55995,156.49323,50.44513,71.23633,5.15,10.39148,7.43611],"got":[72944.11385,554908.17205,0.23474,1405.30944,363.47918,6.55995,156.49323,50.44513,71.23633,5.15,10.39148,7.43611],"tol":1e-09,"pass":true},{"check":"report verdict statements present (HIGH accepted \u00b7 LOW not converged \u00b7 target not reached)","expected":[1.0,1.0,1.0,1.0],"got":[1.0,1.0,1.0,1.0],"tol":0,"pass":true}]},"main":[{"name":"filtered (PCT in)","Fv_mL_min":72.94411385488404,"osm":300.353355660868,"urea_mM":5.376344086021503,"Na_mM":137.87403017195774,"frac":1.0},{"name":"PST in","Fv_mL_min":21.366518222682352,"osm":294.79411170002527,"urea_mM":7.7623674362151664,"Na_mM":135.43450623375537,"frac":0.29291627649612934},{"name":"DHL in (PT end)","Fv_mL_min":17.190374107999947,"osm":319.0534393548368,"urea_mM":8.127824313805153,"Na_mM":146.0764323989858,"frac":0.23566499337011207},{"name":"loop bend / mTAL in (short)","Fv_mL_min":14.06191853933069,"osm":382.08395312400825,"urea_mM":9.023358686504164,"Na_mM":173.78623745820946,"frac":0.19277660384367207},{"name":"mTAL in","Fv_mL_min":14.035590624271236,"osm":379.50468479790027,"urea_mM":10.3611006270185,"Na_mM":171.40316203827044,"frac":0.19241567115605546},{"name":"cTAL in","Fv_mL_min":14.001855110003062,"osm":202.6736226951657,"urea_mM":10.131832771856306,"Na_mM":92.2390307360385,"frac":0.19195318676238268},{"name":"DCT in","Fv_mL_min":13.918109622859316,"osm":123.2637027531476,"urea_mM":9.82604455871262,"Na_mM":53.940138150913924,"frac":0.19080510938207},{"name":"CNT in (DCT end)","Fv_mL_min":13.790794808375148,"osm":75.36445999957496,"urea_mM":9.680576235033165,"Na_mM":27.880659041321366,"frac":0.18905973463206002},{"name":"CNT_out","Fv_mL_min":5.158978659423243,"osm":159.66195310273628,"urea_mM":25.13803212179174,"Na_mM":49.793357534774024,"frac":0.07072508509304236},{"name":"CCD_out","Fv_mL_min":3.7064176825364497,"osm":208.67343159067417,"urea_mM":34.25755101111967,"Na_mM":61.67977907713083,"frac":0.050811744589975345},{"name":"OMCD_out","Fv_mL_min":1.877539459021925,"osm":371.92960661533584,"urea_mM":63.49882189940799,"Na_mM":111.67554836378199,"frac":0.02573942378348891},{"name":"IMCD_out","Fv_mL_min":1.6196007412925255,"osm":367.2129331381174,"urea_mM":64.53690083389252,"Na_mM":109.20180540739243,"frac":0.022203309570866542},{"name":"IMCDt_out","Fv_mL_min":1.405309439630225,"osm":363.4791836634447,"urea_mM":50.69084953113146,"Na_mM":111.35855778540956,"frac":0.019265563256083498}],"long":[{"name":"DHL in (PT end)","Fv_mL_min":17.190374107999947,"osm":319.0534393548368,"urea_mM":8.127824313805153,"Na_mM":146.0764323989858,"frac":0.23566499337011207},{"name":"long-loop lDHLu in","Fv_mL_min":3.4951240907165095,"osm":313.67108873914697,"urea_mM":8.024772877931953,"Na_mM":143.96565352356586,"frac":0.047915094255168475},{"name":"long-loop lDHLl in","Fv_mL_min":2.811126575353805,"osm":382.2047771972685,"urea_mM":9.578717794302776,"Na_mM":172.92416489161056,"frac":0.038538086581547844},{"name":"long-loop tAHL in","Fv_mL_min":2.7847986602943515,"osm":387.6913304191491,"urea_mM":11.497271062625869,"Na_mM":173.44406811348443,"frac":0.03817715389393126},{"name":"long-loop AHLm in","Fv_mL_min":2.7847986602943515,"osm":369.2062169043541,"urea_mM":16.32628628221957,"Na_mM":160.90513885875606,"frac":0.03817715389393126},{"name":"mTAL in","Fv_mL_min":14.035590624271236,"osm":379.50468479790027,"urea_mM":10.3611006270185,"Na_mM":171.40316203827044,"frac":0.19241567115605546}],"zones":{"OS":{"osm":315.70732386886374,"urea_mM":6.0840834113218865},"IS":{"osm":362.11804358041275,"urea_mM":8.934182303712584},"IM1":{"osm":386.21447998873566,"urea_mM":29.849890755287618},"IM2":{"osm":395.07920563050754,"urea_mM":41.47154237727369},"IM3":{"osm":400.5487228162642,"urea_mM":46.73831774148702},"IM4":{"osm":407.07695378808876,"urea_mM":45.870610043903454},"IM5":{"osm":412.20527597026626,"urea_mM":45.861021821117646},"MR":{"osm":371.65337486915456,"urea_mM":5.051291853082784}},"po2":{"cortex":50.19161359726297,"OS":54.03838829839803,"IS":29.53778656889968,"IM":2.1094020301272005,"OS_inter":32.85918756650312,"IS_inter":2.8636043524060844},"cd":[{"name":"CNT","length_cm":0.4,"x0":0.0,"water_removed":0.1438772927529819,"N_w":0.989438645521954,"Pf_eff":0.04019695214460642,"n_tubules":900000.0,"x":[0.0,0.02,0.04,0.06,0.08,0.1,0.12,0.14,0.16,0.18,0.2,0.22,0.24,0.26,0.28,0.3,0.32,0.34,0.36,0.38,0.4],"lumen_osm":[75.36,80.66,86.07,91.64,97.29,102.96,108.59,114.1,119.41,124.42,129.13,133.52,137.58,141.33,144.76,147.89,150.74,153.32,155.66,157.76,159.66],"bath_osm":[295.82,295.82,295.82,295.82,295.82,295.82,295.82,295.82,295.82,295.82,295.82,295.82,295.82,295.82,295.82,295.82,295.82,295.82,295.82,295.82,295.82],"urea_lumen":[9.68,10.6,11.55,12.53,13.52,14.51,15.49,16.46,17.4,18.31,19.17,19.99,20.75,21.47,22.14,22.75,23.32,23.84,24.31,24.75,25.14],"urea_bath":[5.02,5.02,5.02,5.02,5.02,5.02,5.02,5.02,5.02,5.02,5.02,5.02,5.02,5.02,5.02,5.02,5.02,5.02,5.02,5.02,5.02],"Fv_ul_min":[13790.79,12575.59,11519.21,10602.17,9807.16,9118.66,8522.87,8007.54,7561.81,7176.05,6841.89,6552.12,6300.52,6081.76,5891.29,5725.18,5580.12,5453.24,5342.1,5244.61,5158.98]},{"name":"CCD","length_cm":0.4,"x0":0.4,"water_removed":0.02420901295374844,"N_w":0.5537820566791604,"Pf_eff":0.014001030154125406,"n_tubules":90000.0,"x":[0.4,0.42,0.44,0.46,0.48,0.5,0.52,0.54,0.56,0.58,0.6,0.62,0.64,0.66,0.68,0.7,0.72,0.74,0.76,0.78,0.8],"lumen_osm":[159.66,161.11,163.29,165.52,167.78,170.08,172.42,174.79,177.19,179.63,182.11,184.62,187.16,189.74,192.35,195.0,197.67,200.38,203.12,205.88,208.67],"bath_osm":[371.65,371.65,371.65,371.65,371.65,371.65,371.65,371.65,371.65,371.65,371.65,371.65,371.65,371.65,371.65,371.65,371.65,371.65,371.65,371.65,371.65],"urea_lumen":[25.14,25.52,25.91,26.3,26.7,27.12,27.53,27.96,28.4,28.84,29.29,29.75,30.22,30.7,31.18,31.67,32.18,32.68,33.2,33.73,34.26],"urea_bath":[5.05,5.05,5.05,5.05,5.05,5.05,5.05,5.05,5.05,5.05,5.05,5.05,5.05,5.05,5.05,5.05,5.05,5.05,5.05,5.05,5.05],"Fv_ul_min":[5158.98,5077.75,4997.3,4917.7,4838.95,4761.07,4684.08,4607.99,4532.8,4458.54,4385.22,4312.85,4241.44,4171.02,4101.58,4033.14,3965.72,3899.33,3833.97,3769.66,3706.42]},{"name":"OMCD","length_cm":0.5,"x0":0.8,"water_removed":0.030700916318023713,"N_w":2.7548105347152654,"Pf_eff":0.04204053978810952,"n_tubules":90000.0,"x":[0.8,0.8193,0.8386,0.8579,0.8771,0.8964,0.9157,0.935,0.9543,0.9736,0.9933,1.0133,1.0333,1.0533,1.0733,1.0933,1.1133,1.1333,1.1533,1.1733,1.1933,1.2133,1.2333,1.2533,1.2733,1.2933,1.3],"lumen_osm":[208.67,214.01,219.56,225.04,230.42,235.66,240.75,245.66,250.36,254.84,265.19,277.59,289.57,300.96,311.59,321.34,330.16,337.99,344.86,350.8,355.88,360.17,363.78,366.79,369.28,371.33,371.93],"bath_osm":[316.17,316.17,316.17,316.17,316.17,316.17,316.17,316.17,316.17,316.17,385.62,385.62,385.62,385.62,385.62,385.62,385.62,385.62,385.62,385.62,385.62,385.62,385.62,385.62,385.62,385.62,385.62],"urea_lumen":[34.26,35.3,36.35,37.4,38.44,39.48,40.49,41.49,42.47,43.42,45.13,47.21,49.24,51.16,52.97,54.64,56.15,57.5,58.69,59.73,60.62,61.38,62.02,62.56,63.01,63.39,63.5],"urea_bath":[5.91,5.91,5.91,5.91,5.91,5.91,5.91,5.91,5.91,5.91,6.74,6.74,6.74,6.74,6.74,6.74,6.74,6.74,6.74,6.74,6.74,6.74,6.74,6.74,6.74,6.74,6.74],"Fv_ul_min":[3706.42,3591.02,3481.72,3378.45,3281.1,3189.54,3103.61,3023.12,2947.85,2877.56,2762.74,2634.71,2520.48,2419.42,2330.76,2253.53,2186.69,2129.14,2079.76,2037.48,2001.28,1970.26,1943.58,1920.52,1900.48,1882.92,1877.54]},{"name":"IMCD","length_cm":0.39999999999999997,"x0":1.3,"water_removed":0.004308814547794002,"N_w":1.7147783031634554,"Pf_eff":0.01782401062751745,"n_tubules":90000.0,"x":[1.3,1.318,1.336,1.354,1.372,1.39,1.408,1.426,1.444,1.462,1.48,1.498,1.516,1.534,1.5519,1.5696,1.5874,1.6052,1.623,1.6407,1.6585,1.6763,1.6941,1.7],"lumen_osm":[371.93,370.29,369.23,368.32,367.52,366.8,366.16,365.59,365.07,364.61,364.19,363.82,363.48,363.18,363.58,364.2,364.74,365.23,365.68,366.08,366.46,366.8,367.11,367.21],"bath_osm":[394.69,394.69,394.69,394.69,394.69,394.69,394.69,394.69,394.69,394.69,394.69,394.69,394.69,394.69,405.4,405.4,405.4,405.4,405.4,405.4,405.4,405.4,405.4,405.4],"urea_lumen":[63.5,63.3,63.12,62.97,62.84,62.72,62.61,62.52,62.44,62.36,62.3,62.24,62.19,62.14,62.35,62.66,62.96,63.25,63.52,63.77,64.02,64.25,64.47,64.54],"urea_bath":[38.57,38.57,38.57,38.57,38.57,38.57,38.57,38.57,38.57,38.57,38.57,38.57,38.57,38.57,53.24,53.24,53.24,53.24,53.24,53.24,53.24,53.24,53.24,53.24],"Fv_ul_min":[1877.54,1865.75,1853.72,1841.6,1829.44,1817.31,1805.24,1793.29,1781.47,1769.82,1758.36,1747.1,1736.06,1725.25,1712.69,1699.65,1687.18,1675.25,1663.84,1652.9,1642.41,1632.36,1622.73,1619.6]},{"name":"IMCDt","length_cm":0.8,"x0":1.7,"water_removed":0.0035727514311240066,"N_w":1.2140811173195987,"Pf_eff":0.017581276023770697,"n_tubules":32187.8971747602,"x":[1.7,1.7171,1.7343,1.7514,1.7686,1.786,1.804,1.822,1.84,1.858,1.876,1.894,1.912,1.93,1.948,1.966,1.984,2.002,2.02,2.038,2.056,2.074,2.092,2.11,2.128,2.146,2.164,2.182,2.2,2.218,2.236,2.254,2.272,2.29,2.308,2.326,2.344,2.362,2.38,2.398,2.416,2.434,2.452,2.47,2.488,2.5],"lumen_osm":[367.21,364.87,363.29,362.25,361.58,361.03,360.28,359.74,359.39,359.19,359.09,359.06,359.07,359.12,359.2,359.28,359.38,359.48,359.58,359.98,360.16,360.3,360.44,360.59,360.74,360.88,361.02,361.16,361.29,361.42,361.53,361.64,362.01,362.33,362.54,362.7,362.83,362.95,363.06,363.15,363.23,363.3,363.37,363.42,363.46,363.48],"bath_osm":[405.4,405.4,405.4,405.4,405.4,402.11,402.11,402.11,402.11,402.11,402.11,402.11,402.11,402.11,402.11,402.11,402.11,402.11,407.65,407.65,407.65,407.65,407.65,407.65,407.65,407.65,407.65,407.65,407.65,407.65,407.65,407.65,411.85,411.85,411.85,411.85,411.85,411.85,411.85,411.85,411.85,411.85,411.85,411.85,411.85,411.85],"urea_lumen":[64.54,61.98,60.11,58.73,57.71,56.76,55.67,54.85,54.24,53.77,53.42,53.14,52.93,52.76,52.63,52.52,52.44,52.37,52.31,52.08,51.88,51.72,51.59,51.48,51.39,51.31,51.24,51.19,51.14,51.1,51.06,51.03,50.98,50.94,50.9,50.86,50.83,50.8,50.78,50.76,50.74,50.73,50.71,50.7,50.69,50.69],"urea_bath":[53.24,53.24,53.24,53.24,53.24,51.01,51.01,51.01,51.01,51.01,51.01,51.01,51.01,51.01,51.01,51.01,51.01,51.01,49.65,49.65,49.65,49.65,49.65,49.65,49.65,49.65,49.65,49.65,49.65,49.65,49.65,49.65,49.24,49.24,49.24,49.24,49.24,49.24,49.24,49.24,49.24,49.24,49.24,49.24,49.24,49.24],"Fv_ul_min":[1619.6,1610.38,1601.07,1591.83,1582.75,1573.96,1565.51,1557.25,1549.22,1541.46,1533.96,1526.75,1519.82,1513.17,1506.8,1500.71,1494.87,1489.3,1483.98,1478.3,1472.89,1467.74,1462.84,1458.2,1453.79,1449.62,1445.68,1441.95,1438.44,1435.14,1432.03,1429.13,1426.27,1423.54,1421.01,1418.67,1416.51,1414.54,1412.75,1411.14,1409.7,1408.43,1407.34,1406.43,1405.69,1405.31]}],"outputs":{"GFR_ul_min":72944.11385462561,"RBF_ul_min":554908.1720473481,"urine_ul_min":1405.309439630225,"urine_osm":363.4791836634447,"urine_pH":6.559951095483912,"U_NaV_umol_min":156.49323243944394,"U_KV_umol_min":50.44513106554784,"U_ureaV_umol_min":71.23632934897441,"U_NH4V_umol_min":5.150003918392284,"U_HCO3V_umol_min":10.391484666291818,"urine_Na_mM":111.35855778540957,"urine_urea_mM":50.69084953113146,"FF":0.23473675957660964,"net_acid_umol_min":2.635285176057005,"U_phosphateV_umol_min":18.981278709796072,"U_CaV_umol_min":4.382906431685904,"U_MgV_umol_min":3.1306103349973076,"renin_mol_s":8.204310900554795e-16,"PO2_IS_mmHg":2.8636043524060844,"PO2_IS_bundle_mmHg":29.53778656889968,"PO2_cortex_mmHg":50.19161359726297,"O2_demand_mmol_min":0.6609502354438992,"mtal_nak_factor":0.5727208704812169,"P_cortex_mmHg":-0.2326402452618933,"nhe3_factor":1.0,"plasma_pH":7.4361145872730985,"plasma_bicarbonate_mM":25.77401987426625,"plasma_total_chloride_mM":104.00000000000001},"gates":{"GFR_ul_min":{"value":72944.11385462561,"range":[45000.0,65000.0],"pass":false},"RBF_ul_min":{"value":554908.1720473481,"range":[500000.0,650000.0],"pass":true},"FF":{"value":0.23473675957660964,"range":[0.17,0.22],"pass":false},"urine_ul_min":{"value":1405.309439630225,"range":[250.0,700.0],"pass":false},"urine_osm":{"value":363.4791836634447,"range":[300.0,900.0],"pass":true},"urine_pH":{"value":6.559951095483912,"range":[5.5,6.5],"pass":false},"U_NaV_umol_min":{"value":156.49323243944394,"range":[35.0,85.0],"pass":false},"U_KV_umol_min":{"value":50.44513106554784,"range":[15.0,45.0],"pass":false},"U_ureaV_umol_min":{"value":71.23632934897441,"range":[125.0,225.0],"pass":false},"U_NH4V_umol_min":{"value":5.150003918392284,"range":[10.0,25.0],"pass":false},"U_HCO3V_umol_min":{"value":10.391484666291818,"range":[0.0,2.5],"pass":false},"plasma_pH":{"value":7.4361145872730985,"range":[7.35,7.45],"pass":true}},"avp":{"avp_pM":109.13404997547107,"avp_nM":0.10913404997547108,"occupancy":0.9160609414180166,"built_omcd":{"pcell_apical_pfa":0.012863526588638149,"junction_pfa":0.0006055355642544558},"whole_tubule_cm_s":{"CCD":0.014043612333717937,"IMCDt":0.01763693322736944,"IMCDt_urea":0.0006468280412269059},"relative_factor_CNT_OMCD_IMCD":0.9259604658377836,"relative_factor_IMCDt_urea":0.9374473553282613},"hormones":{"ang_ii_pM":10.0,"aldo_nM":0.3,"avp_pM":109.13404997547107,"anp_pM":10.0,"bnp_pM":1.8,"pth_pM":4.0,"calcitriol_pM":120.0,"fgf23_pM":60.0,"calcidiol_nM":75.0,"rsna_rel":1.0},"classes":[{"SNGFR_nl_min":79.45606574543422,"P_GC":56.2672859573621,"Q_AA_nl_min":588.8175897074049,"FF":0.24096737965790263},{"SNGFR_nl_min":92.5771420913822,"P_GC":56.5425008680485,"Q_AA_nl_min":775.7885485806353,"FF":0.21309456741226898},{"SNGFR_nl_min":90.03371398559602,"P_GC":56.56235648374513,"Q_AA_nl_min":773.5189375589506,"FF":0.20784816176234874},{"SNGFR_nl_min":88.11997704577709,"P_GC":56.617233483078714,"Q_AA_nl_min":772.3619769473689,"FF":0.20373491518754797},{"SNGFR_nl_min":86.09721395443768,"P_GC":56.66110102245728,"Q_AA_nl_min":770.9441652160322,"FF":0.19942433169016413},{"SNGFR_nl_min":84.14082169707672,"P_GC":56.702714434371885,"Q_AA_nl_min":769.5616389764306,"FF":0.1952429275399604}],"p_ra_mmHg":93.0}</script>
+<script>
+// Report failures on the actual page, including dependency loading failures.
+window.addEventListener('error', (e) => {
+  if (!e.message && e.target?.tagName !== 'SCRIPT') return;
+  const el = document.getElementById('loading');
+  if (!el) return;
+  el.style.display = 'grid'; el.style.zIndex = '20'; el.style.pointerEvents = 'none';
+  el.textContent = 'Viewer error: ' + (e.message || 'JavaScript module could not load; check network or browser console.');
+}, true);
+window.addEventListener('unhandledrejection', (e) => {
+  const el = document.getElementById('loading');
+  if (!el) return;
+  el.style.display = 'grid'; el.style.zIndex = '20';
+  el.textContent = 'Viewer error: ' + String(e.reason?.message || e.reason);
+});
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const D = JSON.parse($('#organ-data').textContent), PV = D.provenance, O = D.outputs, M = D.main, LG = D.long, Z = D.zones;
+
+// ---------------------------------------------------------------- colour
+const ramp = (stops, u) => { u = Math.min(1, Math.max(0, u)); for (let i = 1; i < stops.length; i++) if (u <= stops[i][0]) { const [a, ca] = stops[i - 1], [b, cb] = stops[i], f = (u - a) / (b - a); return ca.map((v, k) => v + (cb[k] - v) * f); } return stops[stops.length - 1][1]; };
+const OSM = [[0, [0.2, 0.42, 0.75]], [0.5, [0.9, 0.89, 0.86]], [0.75, [0.93, 0.66, 0.36]], [1, [0.75, 0.25, 0.15]]];
+const osmCol = (o) => ramp(OSM, o <= 300 ? 0.5 * Math.max(0, (o - 50) / 250) : 0.5 + 0.5 * Math.min(1, (o - 300) / 150));   // 50 · 300 (isotonic) · 450
+const UREA = [[0, [0.92, 0.9, 0.86]], [1, [0.45, 0.6, 0.28]]];
+const PO2 = [[0, [0.36, 0.33, 0.62]], [0.5, [0.82, 0.66, 0.72]], [1, [0.93, 0.42, 0.33]]];
+let mode = 'osm';
+
+// ---------------------------------------------------------------- scene: one renal lobe (cortex → outer stripe → inner stripe → inner medulla → papilla)
+const canvas = $('#gl');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(30, 1, 1, 1000);
+const controls = new OrbitControls(camera, canvas); controls.enableDamping = true; controls.dampingFactor = 0.08; controls.autoRotateSpeed = 0.6;
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8077, 1.25));
+const sun = new THREE.DirectionalLight(0xffffff, 1.4); sun.position.set(30, 50, 80); scene.add(sun);
+const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
+const HOME = { az: 0.45, el: 0.12, r: 128, target: V3(1, -18, 0) };
+function homeView(az = HOME.az, el = HOME.el, r = HOME.r) { controls.target.copy(HOME.target); camera.position.set(r * Math.sin(az) * Math.cos(el), HOME.target.y + r * Math.sin(el), r * Math.cos(az) * Math.cos(el)); controls.update(); }
+const Y = { cortex: [0, -9], OS: [-9, -12], IS: [-12, -17], IM: [-17, -31] };
+const halfW = (y) => 15 - (11.5 * Math.min(1, -y / 31)) ** 1.15;   // lobe half-width narrowing to the papilla
+const DZ = 5.5;
+function slab(y0, y1, color, opacity) {
+  const g = new THREE.BufferGeometry(), w0 = halfW(y0), w1 = halfW(y1);
+  const v = [[-w0, y0, -DZ], [w0, y0, -DZ], [w0, y0, DZ], [-w0, y0, DZ], [-w1, y1, -DZ], [w1, y1, -DZ], [w1, y1, DZ], [-w1, y1, DZ]];
+  const f = [[0, 2, 1], [0, 3, 2], [4, 5, 6], [4, 6, 7], [0, 1, 5], [0, 5, 4], [1, 2, 6], [1, 6, 5], [2, 3, 7], [2, 7, 6], [3, 0, 4], [3, 4, 7]];
+  g.setAttribute('position', new THREE.Float32BufferAttribute(f.flat().flatMap((i) => v[i]), 3)); g.computeVertexNormals();
+  const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color, transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide, roughness: 0.8 })); scene.add(m); return m;
+}
+const imStep = (Y.IM[0] - Y.IM[1]) / 5;
+const zoneDef = [
+  { k: 'cortex', y: Y.cortex, osm: 300, urea: null, po2: D.po2.cortex, label: 'cortex' },
+  { k: 'OS', y: Y.OS, osm: Z.OS.osm, urea: Z.OS.urea_mM, po2: D.po2.OS, label: 'outer stripe' },
+  { k: 'IS', y: Y.IS, osm: Z.IS.osm, urea: Z.IS.urea_mM, po2: D.po2.IS, label: 'inner stripe' },
+  ...[1, 2, 3, 4, 5].map((k) => ({ k: `IM${k}`, y: [Y.IM[0] - (k - 1) * imStep, Y.IM[0] - k * imStep], osm: Z[`IM${k}`].osm, urea: Z[`IM${k}`].urea_mM, po2: D.po2.IM, label: k === 1 ? 'inner medulla' : null })),
+];
+for (const z of zoneDef) z.mesh = slab(z.y[0], z.y[1], 0xffffff, 0.28);
+function paintZones() { for (const z of zoneDef) { const c = mode === 'osm' ? osmCol(z.osm) : mode === 'urea' ? (z.urea == null ? [0.93, 0.92, 0.9] : ramp(UREA, z.urea / 55)) : ramp(PO2, z.po2 / 55); z.mesh.material.color.setRGB(...c); z.mesh.material.opacity = 0.3; } }
+
+// tubules (schematic routing; colour = lumen osmolality at the recorded stations)
+const tubes = [];
+function tubule(pts, rad, stations) {   // stations: [[arc-fraction, osm, frac-of-filtrate]] along the path
+  const curve = new THREE.CatmullRomCurve3(pts, false, 'centripetal'), seg = Math.max(60, pts.length * 14);
+  const geo = new THREE.TubeGeometry(curve, seg, rad, 8, false), col = new Float32Array(geo.attributes.position.count * 3);
+  for (let i = 0; i <= seg; i++) { const s = i / seg, c = osmCol(interp(stations, s, 1)); for (let k = 0; k < 9; k++) col.set(c, 3 * (i * 9 + k)); }
+  geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, transparent: true, opacity: 0.3, depthWrite: false })); scene.add(mesh);
+  const T = { curve, stations, len: curve.getLength() }; tubes.push(T); return T;
+}
+function interp(st, s, j) { if (s <= st[0][0]) return st[0][j]; for (let i = 1; i < st.length; i++) if (s <= st[i][0]) { const f = (s - st[i - 1][0]) / (st[i][0] - st[i - 1][0]); return st[i - 1][j] + (st[i][j] - st[i - 1][j]) * f; } return st[st.length - 1][j]; }
+const coil = (c, n, r, h) => Array.from({ length: n }, (_, i) => V3(c.x + r * Math.cos(i * 1.9), c.y - (h * i) / n, c.z + r * Math.sin(i * 1.9)));
+const S = Object.fromEntries([...M, ...LG].map((s) => [s.name, s]));
+const splitF = S['DHL in (PT end)'].frac, joinF = S['mTAL in'].frac;
+const longIn = S['long-loop lDHLu in'].frac, longOut = S['long-loop AHLm in'].frac;
+const pLong = longIn / splitF, pShort = 1 - pLong;
+// Conditional survival for each drawn route. Use long entry/last recorded long limb as split/join proxies.
+// The short-loop contribution at the join is the residual; individual class flows are not recorded here.
+const shortJoin = (joinF - longOut) / pShort, longJoin = longOut / pLong;
+const routeFrac = (k, isLong) => {
+  if (k.startsWith('long-loop ')) return S[k].frac / pLong;
+  if (k === 'loop bend / mTAL in (short)') return shortJoin;
+  if (['mTAL in','cTAL in','DCT in','CNT in (DCT end)'].includes(k))
+    return (isLong ? longJoin : shortJoin) * S[k].frac / joinF;
+  return S[k].frac;
+};
+// short-loop (superficial) and long-loop (juxtamedullary) nephrons drain into one collecting duct
+const gS = V3(-8.5, -1.6, 0.8), gL = V3(-4.5, -7.6, -1.2), CD = (y) => V3(6.2 + 0.08 * y, y, 0.4);
+const shortPts = [gS, ...coil(V3(-9.6, -2.6, 0.6), 7, 1.0, 2.6), V3(-9.8, -6.2, 0.6), V3(-9.6, -9.0, 0.6), V3(-9.4, -12.0, 0.6), V3(-9.0, -15.6, 0.6), V3(-8.0, -16.4, 0.6), V3(-7.0, -15.5, 0.6), V3(-6.8, -12.0, 0.6), V3(-6.8, -9.0, 0.6), V3(-7.0, -3.5, 0.6), V3(-7.6, -2.0, 0.9), ...coil(V3(-5.3, -2.4, 1.0), 6, 0.9, 1.4), V3(-2.0, -3.0, 0.8), V3(2.0, -2.4, 0.6), V3(6.4, 0.2, 0.4)];
+const sMap = [['filtered (PCT in)', 0], ['PST in', 0.22], ['DHL in (PT end)', 0.33], ['loop bend / mTAL in (short)', 0.5], ['mTAL in', 0.52], ['cTAL in', 0.62], ['DCT in', 0.76], ['CNT in (DCT end)', 0.93]];
+const shortT = tubule(shortPts, 0.32, sMap.map(([k, s]) => [s, S[k].osm, routeFrac(k, false)]));
+const longPts = [gL, ...coil(V3(-3.4, -8.0, -1.2), 6, 0.9, 1.2), V3(-3.2, -9.6, -1.2), V3(-3.0, -12.0, -1.2), V3(-2.8, -16.0, -1.2), V3(-2.5, -21.0, -1.2), V3(-2.0, -26.6, -1.2), V3(-0.9, -27.6, -1.2), V3(0.2, -26.4, -1.2), V3(0.4, -21.0, -1.2), V3(0.5, -17.0, -1.2), V3(0.6, -12.0, -1.2), V3(0.6, -9.0, -1.2), V3(0.4, -7.2, -1.0), V3(-1.4, -7.0, -0.6), ...coil(V3(1.8, -6.6, -0.6), 5, 0.8, 1.0), V3(4.0, -6.0, -0.2), V3(6.4, 0.2, 0.4)];
+const lMap = [['filtered (PCT in)', 0], ['PST in', 0.1], ['DHL in (PT end)', 0.16], ['long-loop lDHLu in', 0.28], ['long-loop lDHLl in', 0.37], ['long-loop tAHL in', 0.5], ['long-loop AHLm in', 0.62], ['mTAL in', 0.64], ['cTAL in', 0.75], ['DCT in', 0.82], ['CNT in (DCT end)', 0.95]];
+const longT = tubule(longPts, 0.32, lMap.map(([k, s]) => [s, S[k].osm, routeFrac(k, true)]));
+// collecting system: the axial profile (CNT → CCD → OMCD → IMCD → IMCDt) along the duct
+const cdY = { CNT: [0.2, -1.5], CCD: [-1.5, -9], OMCD: [-9, -17], IMCD: [-17, -27], IMCDt: [-27, -31.6] };
+const cdPts = [V3(6.4, 0.2, 0.4), ...Array.from({ length: 30 }, (_, i) => CD(-1.5 - (29.5 * i) / 29)), V3(3.6, -31.6, 0.4)];
+const yOfCD = (k, u) => cdY[k][0] + (cdY[k][1] - cdY[k][0]) * u;
+const cdSt = []; for (const sg of D.cd) { const L = sg.x[sg.x.length - 1] - sg.x[0]; sg.x.forEach((x, i) => cdSt.push([-yOfCD(sg.name, (x - sg.x[0]) / L), sg.lumen_osm[i], sg.Fv_ul_min[i] / (1000 * M[0].Fv_mL_min)])); }
+const cdCurve = new THREE.CatmullRomCurve3(cdPts, false, 'centripetal');
+const cdDepth = Array.from({length: 501}, (_, i) => -cdCurve.getPointAt(i / 500).y);
+const cdArc = (d) => {
+  if (d <= cdDepth[0]) return 0;
+  if (d >= cdDepth[500]) return 1;
+  const i = cdDepth.findIndex((x) => x >= d);
+  return (i - 1 + (d - cdDepth[i-1]) / (cdDepth[i] - cdDepth[i-1])) / 500;
+};
+const cdStations = cdSt.map(([d, o, f]) => [cdArc(d), o, f]).sort((a,b) => a[0]-b[0]);
+// The pinned profile is rounded for display; anchor flow survival to the unrounded balance endpoints.
+cdStations[0][2] = S['CNT in (DCT end)'].frac;
+cdStations[cdStations.length-1][2] = S['IMCDt_out'].frac;
+const cdT = tubule(cdPts, 0.5, cdStations);
+// glomeruli and vasa recta (vessels drawn, not modelled geometry)
+for (const g of [gS, gL]) { const m = new THREE.Mesh(new THREE.SphereGeometry(0.75, 24, 16), new THREE.MeshStandardMaterial({ color: 0xb8443a, roughness: 0.5 })); m.position.copy(g); scene.add(m); }
+const vr = [[-12.5, -14], [3.0, -29.5], [9.5, -24]].map(([x, yb]) => { const c = new THREE.CatmullRomCurve3([V3(x, -9, 2.8), V3(x, yb + 1.2, 2.8), V3(x + 0.7, yb, 2.8), V3(x + 1.4, yb + 1.2, 2.8), V3(x + 1.4, -9, 2.8)]); const m = new THREE.Mesh(new THREE.TubeGeometry(c, 80, 0.16, 6, false), new THREE.MeshStandardMaterial({ color: 0xb8443a, transparent: true, opacity: 0.5, depthWrite: false })); scene.add(m); return m; });
+
+// ---------------------------------------------------------------- tubular-fluid particles: a particle stays in the lumen with
+// probability = recorded volume flow at the next station / flow at the last; otherwise it is reabsorbed into the interstitium.
+const NP = 1500, pt = new Int8Array(NP), ps = new Float64Array(NP), pf = new Float64Array(NP), pr = new Float64Array(NP), poff = new Float32Array(NP * 3);
+const paths = [shortT, longT, cdT];
+const SPEED = [0.09, 0.07, 0.06];   // schematic arc-fraction per second
+const counted = new Uint8Array(NP);
+function spawn(i) { pt[i] = Math.random() < pShort ? 0 : 1; ps[i] = 0; pf[i] = 1; pr[i] = -1; counted[i] = 1; }
+// Seed approximate steady lumen occupancy directly: residence weight = survival / schematic speed.
+// Initial partial trajectories are not counted as complete filtrate histories.
+const bins = [], BIN_N = 100;
+let totalWeight = 0;
+for (let k = 0; k < paths.length; k++) for (let j = 0; j < BIN_N; j++) {
+  const s = (j + 0.5) / BIN_N, f = interp(paths[k].stations, s, 2);
+  totalWeight += (k === 0 ? pShort : k === 1 ? pLong : 1) * f / SPEED[k];
+  bins.push([totalWeight, k, j]);
+}
+for (let i = 0; i < NP; i++) {
+  spawn(i); const u = Math.random() * totalWeight;
+  const [, k, j] = bins.find(b => b[0] >= u) || bins[bins.length-1];
+  pt[i] = k; ps[i] = (j + Math.random()) / BIN_N;
+  pf[i] = interp(paths[k].stations, ps[i], 2); counted[i] = 0;
+  poff.set([Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5], 3 * i);
+}
+const pGeo = new THREE.BufferGeometry(), pPos = new Float32Array(NP * 3), pCol = new Float32Array(NP * 3);
+const pAl = new Float32Array(NP).fill(1);
+pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3)); pGeo.setAttribute('pcol', new THREE.BufferAttribute(pCol, 3)); pGeo.setAttribute('palpha', new THREE.BufferAttribute(pAl, 1));
+// rimmed points with per-particle alpha: the fill carries lumen osmolality, the rim keeps isotonic (near-white) fluid visible
+const fluidMat = new THREE.ShaderMaterial({
+  uniforms: { size: { value: 0.52 }, scale: { value: 400 }, rim: { value: new THREE.Color(0x2b2522) } },
+  vertexShader: 'attribute vec3 pcol; attribute float palpha; varying vec3 vC; varying float vA; uniform float size; uniform float scale;' +
+    'void main(){ vC = pcol; vA = palpha; vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_PointSize = size * scale / -mv.z; gl_Position = projectionMatrix * mv; }',
+  fragmentShader: 'varying vec3 vC; varying float vA; uniform vec3 rim;' +
+    'void main(){ float d = length(gl_PointCoord - 0.5); if (d > 0.5) discard; float r = smoothstep(0.31, 0.41, d); gl_FragColor = vec4(mix(vC, rim, r), vA * (1.0 - smoothstep(0.44, 0.5, d))); }',
+  transparent: true, depthTest: false, depthWrite: false,
+});
+const fluid = new THREE.Points(pGeo, fluidMat); fluid.renderOrder = 5; fluid.frustumCulled = false; scene.add(fluid);
+const tmp = new THREE.Vector3(), out = new THREE.Vector3();
+let reabs = 0, urineN = 0;
+function moveFluid(dt) {
+  for (let i = 0; i < NP; i++) {
+    if (pr[i] >= 0) {
+      pr[i] += dt; if (pr[i] > 1.2) spawn(i);
+    } else {
+      const s = Math.min(1, Math.max(0, ps[i] + SPEED[pt[i]] * dt));
+      const f1 = interp(paths[pt[i]].stations, s, 2);
+      const loss = f1 < pf[i] && Math.random() >= f1 / pf[i];
+      ps[i] = s;
+      if (loss) { pr[i] = 0; if (counted[i]) reabs++; }
+      else {
+        pf[i] = Math.min(pf[i], f1);
+        if (s >= 1) {
+          if (pt[i] === 2) { if (counted[i]) urineN++; spawn(i); }
+          else { pt[i] = 2; ps[i] = 0; pf[i] = cdStations[0][2]; }
+        }
+      }
+    }
+    const T = paths[pt[i]]; // resolve after transitions/respawn, not before
+    T.curve.getPointAt(Math.min(1, Math.max(0, ps[i])), tmp);
+    if (pr[i] >= 0) { out.set(poff[3 * i], 0.2 * poff[3 * i + 1], poff[3 * i + 2]).normalize().multiplyScalar(0.45 + 1.1 * pr[i]); tmp.add(out); }   // leaves the wall into the interstitium
+    else tmp.add(out.set(poff[3 * i], poff[3 * i + 1], poff[3 * i + 2]).multiplyScalar(0.36));
+    pPos[3 * i] = tmp.x; pPos[3 * i + 1] = tmp.y; pPos[3 * i + 2] = tmp.z;
+    const c = osmCol(interp(T.stations, ps[i], 1)); pCol[3 * i] = c[0]; pCol[3 * i + 1] = c[1]; pCol[3 * i + 2] = c[2];
+    pAl[i] = pr[i] >= 0 ? Math.max(0, 1 - pr[i] / 1.2) * 0.8 : 1;
+  }
+  pGeo.attributes.position.needsUpdate = true; pGeo.attributes.pcol.needsUpdate = true; pGeo.attributes.palpha.needsUpdate = true;
+}
+
+// ---------------------------------------------------------------- labels
+const tags = [];
+function tag(html, at, cls = '') { const el = document.createElement('div'); el.className = 'tag ' + cls; el.innerHTML = html; $('#labels').appendChild(el); tags.push({ el, at }); return el; }
+const at = (T, s) => () => T.curve.getPointAt(s);
+for (const z of zoneDef) { const zl = () => V3(halfW((z.y[0] + z.y[1]) / 2) + 3.2, (z.y[0] + z.y[1]) / 2, DZ); z.tag = tag('', zl, 'z'); }
+tag('superficial glomerulus<small>short loop</small>', () => gS.clone().add(V3(-0.8, 0.8, 0)), 'l');
+tag('juxtamedullary glomerulus<small>long loop</small>', () => gL.clone().add(V3(0.9, 0.9, 0)));
+tag(`proximal tubule<small>${(100 * (1 - S['DHL in (PT end)'].frac)).toFixed(0)}% of filtrate reabsorbed</small>`, at(shortT, 0.14), 'l');
+tag(`thick ascending limb<small>dilutes to ${S['DCT in'].osm.toFixed(0)} mOsm</small>`, at(shortT, 0.6));
+tag(`long-loop bend ${S['long-loop tAHL in'].osm.toFixed(0)} mOsm`, at(longT, 0.5));
+tag(`CCD`, at(cdT, 0.15)); tag(`OMCD`, at(cdT, 0.42)); tag(`IMCD`, at(cdT, 0.75));
+tag(`urine ${O.urine_ul_min.toFixed(0)} µL/min · ${O.urine_osm.toFixed(0)} mOsm`, () => V3(3.6, -31.8, 0.4));
+tag('vasa recta', () => V3(-12.2, -12.6, 2.8), 'l');
+const vproj = new THREE.Vector3();
+let lastLabelMode;
+function updateLabels() {
+  const W = window.innerWidth, Hh = window.innerHeight;
+  if (lastLabelMode !== mode) for (const z of zoneDef) z.tag.innerHTML = (z.label ? `${z.label} · ` : '') + (mode === 'osm' ? `${z.osm.toFixed(0)} mOsm` : mode === 'urea' ? (z.urea == null ? 'urea —' : `urea ${z.urea.toFixed(0)} mM`) : (z.k.startsWith('IM') && z.k !== 'IM1' ? '' : `PO₂ ${z.po2.toFixed(1)}`));
+  lastLabelMode = mode;
+  for (const g of tags) { vproj.copy(g.at()).project(camera); g.el.style.opacity = vproj.z < 1 ? '1' : '0'; g.el.style.transform = `translate(${((vproj.x + 1) / 2) * W}px, ${((1 - vproj.y) / 2) * Hh}px) translate(${g.el.classList.contains('l') ? '-100%' : '0'}, -50%)`; }
+}
+
+// ---------------------------------------------------------------- provenance
+const short = (s) => String(s).slice(0, 10), nf = (v, d = 1) => (+v).toFixed(d);
+function renderDetails() {
+  const ck = PV.checks, fmt = (v) => (Array.isArray(v) ? (v.length > 6 ? `${v.length} values` : v.map((x) => +(+x).toFixed(4)).join(' / ')) : +(+v).toFixed(5));
+  const gates = Object.entries(D.gates).map(([k, g]) => `<tr><td>${g.pass ? '<span class="ok">in</span>' : '<span class="warn">out</span>'}</td><td>${esc(k)}</td><td class="n">${fmt(g.value)}</td><td class="n">${g.range.join('–')}</td></tr>`).join('');
+  $('#details').innerHTML =
+    `<b>Standing</b> (RENAL-WATER-REABSORPTION-081 report): the HIGH-AVP state is an accepted coupled root with an independent replay (residual ${PV.max_residual.toExponential(2)} against ${PV.tolerance}). The OMCD water repair (opt-in, rabbit-to-human transfer, not fitted to urine) took urine from 1.764 mL/min at 313 mOsm to 1.405 mL/min at 363 mOsm. <span class="warn">The 800–1200 mOsm target is not reached.</span> The LOW-AVP solve did not converge under the fixed rules (best iterate 90 mOsm, 9.35 mL/min — a numerical record, not a root), so it is not drawn. Pushed, not merged. Per kidney.<br>` +
+    `<b>Recorded:</b> tubular volume and osmolar flow at each balance station; the collecting-system axial profile (lumen and bath osmolality, urea, flow; CNT → IMCDt); medullary slice composition; regional tissue PO₂; nephron-class hemodynamics; hormones; outputs and the replay's own reference gates.<br>` +
+    `<b>Derived:</b> lumen osmolality = osmolar flow ÷ volume flow at each station (filtrate ${nf(M[0].osm)} → urine ${nf(M[M.length - 1].osm)} mOsm, matching the replay's urine osmolality); zone colours are means of the medullary slices (outer stripe OM1.R1–R4, inner stripe OM2.R1–R4, inner medulla IM1–IM5 vascular-bundle and duct regions); the cortex is drawn isotonic.<br>` +
+    `<b>Schematic:</b> the lobe shape, nephron routing and lengths, vasa recta, and the particle animation — the model is a steady state, so motion is illustrative. Particles illustrate net volume-flow survival. Before and after the loop, both routes use kidney-total ratios. At the loop split, long-loop entry and last recorded long-limb flow are proxies for the long contribution; the short contribution at the join is the residual. This is an illustrative two-route allocation, not six measured class-specific trajectories. Both routes join at the CNT inlet. Seeded partial trajectories are excluded from the counters. Particles are drawn on top of the translucent tissue for visibility; their speed is schematic.<br>` +
+    `<b>Reference gates</b> (the replay's own human ranges; ${Object.values(D.gates).filter((g) => g.pass).length}/${Object.keys(D.gates).length} in range):<table>${gates}</table>` +
+    `<b style="display:block;margin-top:8px">Witness checks</b><table>${ck.map((c) => `<tr><td>${c.pass ? '<span class="ok">✓</span>' : '✗'}</td><td>${esc(c.check)}</td><td class="n">${fmt(c.expected)}</td><td class="n">${fmt(c.got)}</td></tr>`).join('')}</table>` +
+    `<div style="margin-top:6px;opacity:.75">expected (replay / summary / report) · got (this page's data) · museengen@${short(PV.read_at_commit)}</div>`;
+}
+function setProv() {
+  const ck = PV.checks, ok = ck.filter((c) => c.pass).length, gp = Object.values(D.gates).filter((g) => g.pass).length;
+  $('#prov').innerHTML =
+    `<b>Model:</b> RENAL human kidney — 6 nephron classes with TGF and myogenic control, coupled vasa recta, regional O₂, collecting-system water repair (081).<br>` +
+    `<b>State:</b> accepted high-AVP steady state (independent replay). Urine ${nf(O.urine_osm, 0)} mOsm; <span class="warn">800–1200 target not reached</span>; ${gp}/${Object.keys(D.gates).length} reference gates in range. ` +
+    `<span class="ok">${ok}/${ck.length} checks pass</span> · <a id="detailsLink">details</a>`;
+  $('#detailsLink').onclick = () => { const d = $('#details'); const on = d.style.display !== 'block'; if (on) renderDetails(); d.style.display = on ? 'block' : 'none'; };
+}
+function setLegend() {
+  const g = (f) => Array.from({ length: 11 }, (_, i) => `rgb(${f(i / 10).map((v) => Math.round(v * 255)).join(',')})`).join(',');
+  const fl = `Tubular fluid osmolality (mOsm)<div class="bar" style="background:linear-gradient(90deg,${g((u) => osmCol(u <= 0.5 ? 50 + 500 * u : 300 + 300 * (u - 0.5)))})"></div><div class="ticks"><span>50</span><span>300</span><span>450</span></div>`;
+  $('#legend').innerHTML = fl + (mode === 'urea' ? `<div style="margin-top:8px">Interstitial urea (mM)</div><div class="bar" style="background:linear-gradient(90deg,${g((u) => ramp(UREA, u))})"></div><div class="ticks"><span>0</span><span>55</span></div>` : mode === 'po2' ? `<div style="margin-top:8px">Tissue PO₂ (mmHg)</div><div class="bar" style="background:linear-gradient(90deg,${g((u) => ramp(PO2, u))})"></div><div class="ticks"><span>0</span><span>55</span></div>` : `<div style="margin-top:8px;opacity:.8">tissue: same scale (interstitium)</div>`);
+}
+function setMode(m) { mode = m; for (const b of $('#modeSeg').children) b.classList.toggle('on', b.dataset.m === m); paintZones(); setLegend(); }
+function updateReadout() {
+  $('#phaseName').textContent = `Urine ${nf(O.urine_osm, 0)} mOsm · ${nf(O.urine_ul_min / 1000, 2)} mL/min`;
+  const H = D.hormones;
+  $('#readMeta').textContent = [
+    `AVP ${nf(D.avp.avp_pM)} pM · V2 occupancy ${nf(100 * D.avp.occupancy)}%`,
+    `GFR ${nf(O.GFR_ul_min / 1000)} mL/min · RBF ${nf(O.RBF_ul_min / 1000, 0)} mL/min · FF ${nf(O.FF, 3)}`,
+    `filtrate reabsorbed ${nf(100 * (1 - M[M.length - 1].frac), 2)}%`,
+    `urine pH ${nf(O.urine_pH, 2)} · Na ${nf(O.U_NaV_umol_min, 0)} · K ${nf(O.U_KV_umol_min, 0)} · urea ${nf(O.U_ureaV_umol_min, 0)} µmol/min`,
+    `IM5 zone mean ${nf(Z.IM5.osm, 0)} mOsm · urine/zone mean ${nf(O.urine_osm / Z.IM5.osm, 2)}`,
+    `tissue PO₂ cortex ${nf(D.po2.cortex)} · OS ${nf(D.po2.OS)} · IS ${nf(D.po2.IS)} · IM ${nf(D.po2.IM)}`,
+    `renal arterial pressure ${nf(D.p_ra_mmHg, 0)} mmHg · per kidney`,
+    `animation: ${reabs} reabsorbed · ${urineN ? urineN + ' to urine' : 'first filtrate still in transit to urine'}`,
+  ].join('\n');
+}
+
+// ---------------------------------------------------------------- chart: lumen osmolality along the nephron; collecting-duct lumen vs bath
+const chart = $('#chart'), cx2 = chart.getContext('2d');
+function drawChart() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2), W = chart.clientWidth, Hh = chart.clientHeight;
+  if (chart.width !== Math.round(W * dpr) || chart.height !== Math.round(Hh * dpr)) { chart.width = Math.round(W * dpr); chart.height = Math.round(Hh * dpr); }
+  const c = cx2, dark = document.body.classList.contains('dark'), ink = dark ? '#9a938c' : '#6f6a64', faint = dark ? '#5d5853' : '#a29c95';
+  c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, Hh); c.font = '10px "IBM Plex Mono", monospace'; c.textBaseline = 'middle';
+  const narrow = W < 600, top = 34, bot = Hh - 26, split = narrow ? W + 30 : W * 0.56, Yo = (v, lo = 0, hi = 460) => bot - ((v - lo) / (hi - lo)) * (bot - top);
+  const iso = (x0, x1) => { c.strokeStyle = faint; c.setLineDash([3, 3]); c.beginPath(); c.moveTo(x0, Yo(300)); c.lineTo(x1, Yo(300)); c.stroke(); c.setLineDash([]); c.fillStyle = faint; c.fillText('300', x0 - 24, Yo(300)); };
+  // panel A: stations
+  const ax0 = 60, ax1 = split - 30, n = M.length, X = (i) => ax0 + (i / (n - 1)) * (ax1 - ax0);
+  c.fillStyle = ink; c.fillText(narrow ? 'Lumen stations (derived) · bars = % filtrate' : 'Aggregate lumen stations (derived) · bars = % of kidney filtrate', narrow ? 30 : ax0, top - 22);
+  c.strokeStyle = faint; c.setLineDash([3, 3]); c.beginPath(); c.moveTo(ax0, Yo(300)); c.lineTo(ax1, Yo(300)); c.stroke(); c.setLineDash([]);
+  M.forEach((s, i) => { const h = Math.max(1, (bot - top) * s.frac); c.fillStyle = dark ? 'rgba(255,255,255,.08)' : 'rgba(0,0,0,.07)'; c.fillRect(X(i) - 5, bot - h, 10, h); });
+  c.beginPath(); M.forEach((s, i) => (i ? c.lineTo(X(i), Yo(s.osm)) : c.moveTo(X(i), Yo(s.osm)))); c.strokeStyle = '#c0392b'; c.lineWidth = 1.8; c.stroke();
+  M.forEach((s, i) => { c.fillStyle = `rgb(${osmCol(s.osm).map((v) => Math.round(v * 255)).join(',')})`; c.beginPath(); c.arc(X(i), Yo(s.osm), 3.2, 0, Math.PI * 2); c.fill(); });
+  const li = M.findIndex((s) => s.name === 'DHL in (PT end)'), lj = M.findIndex((s) => s.name === 'mTAL in'), LX = (k) => X(li) + ((X(lj) - X(li)) * k) / (LG.length - 1);
+  c.beginPath(); LG.forEach((s, k) => (k ? c.lineTo(LX(k), Yo(s.osm)) : c.moveTo(LX(k), Yo(s.osm)))); c.strokeStyle = '#d68a2e'; c.setLineDash([4, 3]); c.lineWidth = 1.2; c.stroke(); c.setLineDash([]);
+  const lab = ['filtrate', 'PST', 'DHL', 'bend', 'mTAL', 'cTAL', 'DCT', 'CNT', 'CNT→', 'CCD→', 'OMCD→', 'IMCD→', 'urine'];
+  c.fillStyle = ink; c.textAlign = 'center'; lab.forEach((t, i) => { if (!narrow || i % 2 === 0) c.fillText(t, X(i), bot + 12); }); c.textAlign = 'left';
+  c.fillStyle = '#c0392b'; c.fillRect(ax0, top - 9, 9, 2); c.fillStyle = ink; c.fillText('aggregate stations', ax0 + 13, top - 8);
+  c.fillStyle = '#d68a2e'; c.fillRect(ax0 + 140, top - 9, 9, 2); c.fillStyle = ink; c.fillText('long-loop limbs', ax0 + 153, top - 8);
+  [0, 100, 200, 300, 400].forEach((v) => { c.fillStyle = faint; c.fillText(String(v), 30, Yo(v)); });
+  if (narrow) return;   // phones: the station chart only
+  // panel B: collecting system profile
+  const bx0 = split + 30, bx1 = W - 12, L = D.cd[D.cd.length - 1].x[D.cd[D.cd.length - 1].x.length - 1], BX = (x) => bx0 + (x / L) * (bx1 - bx0), Yb = (v) => Yo(v, 0, 460);
+  c.fillStyle = ink; c.fillText('Collecting system, recorded axial profile: lumen vs bath (mOsm)', bx0, top - 22);
+  iso(bx0, bx1);
+  D.cd.forEach((sg, i) => { c.fillStyle = i % 2 ? (dark ? 'rgba(255,255,255,.03)' : 'rgba(0,0,0,.025)') : 'transparent'; c.fillRect(BX(sg.x0), top - 4, BX(sg.x0 + sg.length_cm) - BX(sg.x0), bot - top + 4); c.fillStyle = faint; c.textAlign = 'center'; c.fillText(sg.name, (BX(sg.x0) + BX(sg.x0 + sg.length_cm)) / 2, bot + 12); c.textAlign = 'left'; });
+  const line = (k, col, w, dash) => { c.beginPath(); D.cd.forEach((sg) => sg.x.forEach((x, i) => (i === 0 && sg === D.cd[0] ? c.moveTo(BX(x), Yb(sg[k][i])) : c.lineTo(BX(x), Yb(sg[k][i]))))); c.strokeStyle = col; c.lineWidth = w; c.setLineDash(dash || []); c.stroke(); c.setLineDash([]); };
+  line('bath_osm', '#6f6a64', 1.2, [4, 3]); line('lumen_osm', '#c0392b', 1.8);
+  c.fillStyle = '#c0392b'; c.fillRect(bx0, top - 9, 9, 2); c.fillStyle = ink; c.fillText('lumen', bx0 + 13, top - 8);
+  c.fillStyle = '#6f6a64'; c.fillRect(bx0 + 70, top - 9, 9, 2); c.fillStyle = ink; c.fillText('bath (interstitium)', bx0 + 83, top - 8);
+}
+
+// ---------------------------------------------------------------- UI + loop
+let playing = true;
+$('#play').onclick = () => { playing = !playing; $('#play').textContent = playing ? 'Pause' : 'Play'; };
+$('#resetView').onclick = () => homeView();
+$('#modeSeg').onclick = (e) => { const b = e.target.closest('button'); if (b) setMode(b.dataset.m); };
+$('#fluidOn').onchange = (e) => { fluid.visible = e.target.checked; };
+$('#labelsOn').onchange = (e) => { $('#labels').style.display = e.target.checked ? '' : 'none'; };
+$('#rotateOn').onchange = (e) => { controls.autoRotate = e.target.checked; };
+$('#darkOn').onchange = (e) => { document.body.classList.toggle('dark', e.target.checked); fluidMat.uniforms.rim.value.set(e.target.checked ? 0x050404 : 0x2b2522); drawChart(); };
+$('#panelToggle').onclick = () => { const p = $('#panel'); p.classList.toggle('closed'); $('#panelToggle').textContent = p.classList.contains('closed') ? 'Show' : 'Hide'; };
+if (window.innerWidth < 760) { $('#panel').classList.add('closed'); $('#panelToggle').textContent = 'Show'; }
+function resize() { const W = window.innerWidth, Hh = window.innerHeight; renderer.setSize(W, Hh, false); camera.aspect = W / Hh; camera.fov = W / Hh < 0.8 ? 56 : 30; camera.updateProjectionMatrix(); fluidMat.uniforms.scale.value = (Hh * renderer.getPixelRatio()) / (2 * Math.tan((camera.fov * Math.PI) / 360)); drawChart(); }
+window.addEventListener('resize', resize);
+let last = performance.now(), frameN = 0;
+function frame(now) {
+  const dt = Math.min(0.05, Math.max(0, (now - last) / 1000)); last = now;   // rAF's timestamp can precede `last`: never step backwards
+  if (playing) moveFluid(dt);
+  controls.update(); renderer.render(scene, camera); $('#loading').style.display = 'none'; updateLabels();
+  if (frameN++ % 15 === 0) { updateReadout(); drawChart(); }
+  requestAnimationFrame(frame);
+}
+window.__setPhase = (ph, az, r, el) => { playing = false; if (az !== undefined && az !== null) { controls.autoRotate = false; homeView(az, el || HOME.el, r || HOME.r); } };
+window.__setMode = (m) => setMode(m);
+window.__advect = (s) => { for (let i = 0; i < Math.ceil(s / 0.05); i++) moveFluid(0.05); };
+window.__stats = () => ({ NP, reabs, urineN, ratio: urineN / Math.max(1, reabs + urineN), recorded: M[M.length - 1].frac });
+moveFluid(0); // position seeded particles without blocking first paint
+setProv(); setMode('osm'); resize(); homeView();
+// Hide the loading message only after the first successful render.
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

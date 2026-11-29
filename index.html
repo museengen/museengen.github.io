@@ -331,6 +331,50 @@
     font-size: 0.92rem; line-height: 1.65;
   }
 
+  /* ── INTERACTIVE MODELS ── */
+  .model-grid {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem; margin: 1.8rem 0 1rem;
+  }
+  .model-card {
+    display: flex; flex-direction: column;
+    background: var(--paper-warm); border: 1px solid var(--rule);
+  }
+  .model-card .shot {
+    display: block; aspect-ratio: 8 / 5; overflow: hidden;
+    background: #0b0b0b; border-bottom: 1px solid var(--rule);
+  }
+  .model-card .shot img {
+    display: block; width: 100%; height: 100%; object-fit: cover;
+    transition: transform 0.4s ease;
+  }
+  .model-card .shot:hover img { transform: scale(1.02); }
+  .model-card .body { padding: 1.1rem 1.25rem 1.25rem; display: flex; flex-direction: column; flex: 1; }
+  .model-card h3 { margin: 0 0 0.15rem; font-size: 1rem; }
+  .model-card .kind {
+    font-family: 'JetBrains Mono', monospace; font-size: 0.7rem;
+    color: var(--muted); letter-spacing: 0.04em; margin-bottom: 0.6rem;
+  }
+  .model-card p { font-size: 0.9rem; line-height: 1.6; margin-bottom: 0.7rem; }
+  .model-card .status {
+    font-family: 'DM Sans', sans-serif; font-size: 0.8rem;
+    color: var(--muted); line-height: 1.5; margin-bottom: 0.9rem;
+  }
+  .model-card .explore {
+    margin-top: auto; align-self: flex-start;
+    font-family: 'DM Sans', sans-serif; font-size: 0.88rem; font-weight: 600;
+    color: var(--accent); text-decoration: none;
+    border-bottom: 1px solid transparent; transition: border-color 0.2s;
+  }
+  .model-card .explore:hover { border-bottom-color: var(--accent); }
+  .model-card.pending { background: transparent; border-style: dashed; }
+  .model-card.pending .body { justify-content: center; }
+  .model-note { font-size: 0.85rem; color: var(--muted); line-height: 1.6; }
+
+  @media (max-width: 720px) {
+    .model-grid { grid-template-columns: minmax(0, 1fr); gap: 1.2rem; }
+  }
+
   @media (max-width: 720px) {
     html { font-size: 16px; }
     .hero { padding: 3rem 1.5rem 2.5rem; }
@@ -354,6 +398,7 @@
 <nav>
   <a href="#" class="wordmark">MuseEnGen</a>
   <ul>
+    <li><a href="#models">Models</a></li>
     <li><a href="#results">Results</a></li>
     <li><a href="#architecture">Architecture</a></li>
     <li><a href="#methodology">Methodology</a></li>
@@ -376,6 +421,66 @@
     <em>The method is general. Cardiovascular is where we proved it first.</em>
   </p>
 </header>
+
+<hr class="rule">
+
+<!-- ═══════════════════════════════════════ MODELS ═════════════════════════════════════ -->
+<section id="models" class="wide">
+  <h2><span class="section-num">Interactive</span>Interactive Physiological Models</h2>
+  <p>
+    Our organ models, each shown in a browser from one recorded simulation run. You can rotate the
+    anatomy, change speed and colouring, and read the waveforms. Each page lists its data sources and the
+    automated checks that compare the page with the run record.
+  </p>
+  <p class="model-note">
+    These are research simulations. They are not clinically validated digital twins and do not describe
+    any individual person. Each page says what was simulated, what was reconstructed or drawn
+    schematically, and where reference data comes from the literature rather than measurement.
+  </p>
+  <div class="model-grid">
+    <article class="model-card">
+      <a class="shot" href="models/resp_breath.html"><img src="models/thumbs/resp_breath.jpg" width="960" height="600" loading="lazy" alt="Screenshot of the Lungs and circulation model page"></a>
+      <div class="body">
+        <h3>Lungs &amp; circulation &mdash; one breath</h3>
+        <div class="kind">RESP&ndash;CV3D cardiopulmonary simulation</div>
+        <p>One resting breath of a two-region lung with ventilation&ndash;perfusion units and capillary chains. It runs on the CV-3D circulation with 11 organ beds and a closed chemoreflex loop. Blood oxygen is coloured through the lung and body.</p>
+        <p class="status">Numerically qualified at rest. The resting physiology is not yet independently supported.</p>
+        <a class="explore" href="models/resp_breath.html">Explore model &rarr;</a>
+      </div>
+    </article>
+    <article class="model-card">
+      <a class="shot" href="models/renal_root.html"><img src="models/thumbs/renal_root.jpg" width="960" height="600" loading="lazy" alt="Screenshot of the Kidney model page"></a>
+      <div class="body">
+        <h3>Kidney &mdash; concentrating urine</h3>
+        <div class="kind">RENAL human kidney simulation</div>
+        <p>A steady-state human kidney with six nephron classes, tubuloglomerular and myogenic control, vasa recta and regional oxygen. It follows filtrate from the glomerulus to urine under high vasopressin.</p>
+        <p class="status">Urine reaches 363 mOsm/kg, below the 800&ndash;1200 mOsm/kg target. Three of twelve reference gates are in range.</p>
+        <a class="explore" href="models/renal_root.html">Explore model &rarr;</a>
+      </div>
+    </article>
+    <article class="model-card">
+      <a class="shot" href="models/cereb_scenarios.html"><img src="models/thumbs/cereb_scenarios.jpg" width="960" height="600" loading="lazy" alt="Screenshot of the Brain perfusion model page"></a>
+      <div class="body">
+        <h3>Brain perfusion &mdash; five challenges</h3>
+        <div class="kind">CEREB cerebral circulation simulation</div>
+        <p>A brain circulation coupled to the RESP&ndash;CV3D model, run through five challenges: rest, 5% inspired CO<sub>2</sub>, 12% inspired O<sub>2</sub>, 1.5&times; activity and a 25% fall in LV function. It shows pial vessel regulation, tissue oxygen, venous drainage and intracranial pressure.</p>
+        <p class="status">The physiology is not yet qualified. The brain shape and vessel routing are schematic.</p>
+        <a class="explore" href="models/cereb_scenarios.html">Explore model &rarr;</a>
+      </div>
+    </article>
+    <article class="model-card pending">
+      <div class="body">
+        <h3>Heart &mdash; one beat in 3D</h3>
+        <div class="kind">CV-3D whole-heart simulation &middot; not yet published</div>
+        <p>A finite-element mesh of both ventricles, beating, coupled to a 0D circulation of atria, valves and vessels. It shows pressure, volume and flow waveforms against a literature human reference beat.</p>
+        <p class="status">The ventricle mesh comes from the UK Biobank healthy-reference shape atlas, distributed by the Cardiac Atlas Project. We will publish this page once its redistribution terms are confirmed. This mechanistic single-beat simulation is separate from the population-validated Cardio risk model below.</p>
+      </div>
+    </article>
+  </div>
+  <p class="model-note">
+    The model pages open full-screen and need WebGL. They load the three.js library from the jsDelivr CDN.
+  </p>
+</section>
 
 <hr class="rule">
 

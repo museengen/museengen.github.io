@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MEG RESP — cardiopulmonary breath</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#ffffff;--ink:#1d1b19;--mute:#6f6a64;--dim:#a29c95;--line:rgba(0,0,0,.12);--panel:rgba(255,255,255,.82);--shadow:0 1px 2px rgba(255,255,255,.9);--chartbg:linear-gradient(to top,rgba(255,255,255,.97) 0%,rgba(255,255,255,.88) 62%,rgba(255,255,255,0) 100%);--btn:rgba(0,0,0,.05);--btnh:rgba(0,0,0,.1);--seg:rgba(0,0,0,.09)}
+body.dark{--bg:#0b0a0a;--ink:#ece6e0;--mute:#8e8780;--dim:#5d5853;--line:rgba(255,255,255,.1);--panel:rgba(16,13,13,.72);--shadow:0 1px 3px #000;--chartbg:linear-gradient(to top,rgba(8,7,7,.96) 0%,rgba(8,7,7,.8) 62%,rgba(8,7,7,0) 100%);--btn:rgba(255,255,255,.06);--btnh:rgba(255,255,255,.12);--seg:rgba(255,255,255,.11)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:'IBM Plex Sans',system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+#gl{position:fixed;inset:0;width:100vw;height:100vh;display:block;touch-action:none;outline:none}
+header{position:fixed;left:22px;top:18px;max-width:min(620px,58vw);pointer-events:none}
+.eyebrow{font:500 10.5px/1 'IBM Plex Mono',ui-monospace,monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+h1{font-size:21px;font-weight:600;letter-spacing:-.01em;margin:7px 0 8px}
+.prov{font:11.5px/1.55 'IBM Plex Mono',ui-monospace,monospace;color:var(--mute);text-shadow:var(--shadow)}
+.prov b{color:var(--ink);font-weight:500}
+.ok{color:#2f8a55} body.dark .ok{color:#8fd3a8}
+.warn{color:#b9741c} body.dark .warn{color:#e9b16a}
+.prov a{pointer-events:auto;color:var(--ink);text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+#readout{position:fixed;right:22px;top:18px;text-align:right;pointer-events:none}
+#phaseName{font-size:19px;font-weight:500;margin-top:7px}
+#readMeta{font:11.5px/1.65 'IBM Plex Mono',ui-monospace,monospace;color:var(--mute);margin-top:4px;white-space:pre;text-shadow:var(--shadow)}
+#panel{position:fixed;right:18px;bottom:196px;width:250px;padding:14px 14px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+#panel.closed .body{display:none}
+.phead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+#panel.closed .phead{margin-bottom:0}
+.iconbtn{background:none;border:0;color:var(--mute);font:500 10.5px 'IBM Plex Mono',monospace;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;padding:2px 0}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.lbl{font:500 10.5px/1 'IBM Plex Mono',ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.stack{margin:0 0 13px}
+.seg{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;margin-top:6px}
+.seg button{flex:1;background:transparent;color:var(--mute);border:0;padding:6px 0;font:11.5px 'IBM Plex Mono',monospace;cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.on{background:var(--seg);color:var(--ink)}
+.btns{display:flex;gap:8px;margin-bottom:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--btn);border:1px solid var(--line);color:var(--ink);border-radius:6px;padding:7px 10px;font:500 12px 'IBM Plex Sans',sans-serif;cursor:pointer;flex:1;white-space:nowrap}
+.btn:hover{background:var(--btnh)}
+.btn.primary{background:var(--ink);color:var(--bg);border-color:transparent;font-weight:600}
+.togs{display:flex;flex-wrap:wrap;gap:8px 14px;margin:2px 0 0}
+.tog{display:flex;align-items:center;gap:6px;font:12px 'IBM Plex Sans',sans-serif;color:var(--ink);cursor:pointer;user-select:none}
+.tog input{margin:0}
+#legend{position:fixed;left:22px;bottom:196px;font:11px/1.5 'IBM Plex Mono',monospace;color:var(--mute);pointer-events:none;text-shadow:var(--shadow)}
+#legend .bar{width:190px;height:9px;border-radius:2px;margin:5px 0 3px;border:1px solid var(--line)}
+#legend .ticks{display:flex;justify-content:space-between;width:190px}
+#chartWrap{position:fixed;left:0;right:0;bottom:0;height:184px;padding:0 18px 10px;background:var(--chartbg);pointer-events:none}
+#chart{width:100%;height:100%;display:block}
+#labels{position:fixed;inset:0;pointer-events:none}
+.tag{position:absolute;left:0;top:0;font:11px 'IBM Plex Mono',ui-monospace,monospace;color:var(--ink);white-space:nowrap;letter-spacing:.02em;text-shadow:var(--shadow),0 0 6px var(--bg);will-change:transform,opacity;padding-left:11px}
+.tag::before{content:'';position:absolute;left:0;top:50%;width:5px;height:5px;margin-top:-2.5px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 2px var(--bg)}
+.tag small{display:block;font-size:10px;color:var(--mute);margin-top:1px}
+.tag.l{padding-left:0;padding-right:11px;text-align:right}
+.tag.l::before{left:auto;right:0}
+.tag.s{font-size:10px;color:var(--mute)}
+#details{position:fixed;left:22px;top:170px;width:min(660px,calc(100vw - 300px));max-height:calc(100vh - 380px);overflow:auto;padding:14px 16px;border:1px solid var(--line);border-radius:10px;background:var(--panel);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);font:11.5px/1.55 'IBM Plex Mono',monospace;color:var(--mute);display:none;z-index:5}
+#details b{color:var(--ink);font-weight:500}
+#details table{border-collapse:collapse;width:100%;margin-top:6px}
+#details td{padding:2px 6px 2px 0;vertical-align:top;border-top:1px solid var(--line)}
+#details td.n{text-align:right;white-space:nowrap;color:var(--ink)}
+#loading{position:fixed;inset:0;display:grid;place-items:center;font:500 11px 'IBM Plex Mono',monospace;color:var(--mute);letter-spacing:.16em;text-transform:uppercase;pointer-events:none}
+@media (max-width:760px){
+  #details{left:10px;right:10px;top:120px;width:auto;max-height:calc(100dvh - 165px);z-index:10;}
+  header{max-width:calc(100vw - 40px);left:16px;top:14px}
+  h1{font-size:18px}
+  .prov{font-size:10.5px}
+  #readout{right:auto;left:16px;top:auto;bottom:178px;text-align:left}
+  #readMeta{font-size:10px;line-height:1.5;max-height:4.5em;overflow:hidden;max-width:calc(100vw - 196px);text-overflow:ellipsis}
+  #phaseName{font-size:16px}
+  #panel{right:10px;bottom:178px;width:220px}
+  #panel.closed{width:auto}
+  #panel.closed .phead{gap:16px}
+  .tag{white-space:normal;width:max-content;max-width:118px}
+  .tag.s,.tag.z{white-space:nowrap;max-width:none}
+  .tag.vq{display:none}
+  .tag{font-size:10px}
+  .tag small{display:none}
+  #chartWrap{height:166px;padding:0 10px 8px}
+  #legend{display:none}
+}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<canvas id="gl" tabindex="0"></canvas>
+<div id="labels"></div>
+<div id="loading">Loading RESP run…</div>
+<header>
+  <div class="eyebrow">MuseEnGen · RESP–CV3D unified model · qualified rest</div>
+  <h1>Lungs &amp; circulation — one breath</h1>
+  <div class="prov" id="prov"></div>
+</header>
+<div id="details"></div>
+<div id="readout">
+  <div class="eyebrow">Breath phase</div>
+  <div id="phaseName">—</div>
+  <div id="readMeta"></div>
+</div>
+<div id="legend"></div>
+<aside id="panel">
+  <div class="phead"><span class="lbl">Controls</span><button class="iconbtn" id="panelToggle">Hide</button></div>
+  <div class="body">
+    <div class="btns">
+      <button class="btn primary" id="play">Pause</button>
+      <button class="btn" id="resetView">Reset view</button>
+    </div>
+    <div class="stack">
+      <div class="row"><span class="lbl">Colour</span></div>
+      <div class="seg" id="modeSeg"><button data-m="po2" class="on">Blood PO₂</button><button data-m="vq">V/Q</button></div>
+    </div>
+    <div class="stack">
+      <div class="row"><span class="lbl">Playback</span></div>
+      <div class="seg" id="speedSeg"><button data-s="1" class="on">1×</button><button data-s="0.5">½×</button><button data-s="0.25">¼×</button><button data-s="0.1">⅒×</button></div>
+    </div>
+    <div class="togs">
+      <label class="tog"><input type="checkbox" id="bloodOn" checked>Blood</label>
+      <label class="tog"><input type="checkbox" id="airOn" checked>Air</label>
+      <label class="tog"><input type="checkbox" id="wallOn" checked>Chest wall</label>
+      <label class="tog"><input type="checkbox" id="labelsOn" checked>Labels</label>
+      <label class="tog"><input type="checkbox" id="rotateOn">Rotate</label>
+      <label class="tog"><input type="checkbox" id="darkOn">Dark</label>
+    </div>
+  </div>
+</aside>
+<div id="chartWrap"><canvas id="chart"></canvas></div>
+
+<script type="application/json" id="organ-data">{"schema":"meg-resp-breath-view/v1","provenance":{"read_at_commit":"bd99235203ea703080ab6e8c8ba696fc64439b86","commit_ref":"research/resp-integration-061","inputs":[{"name":"run","path":"docs/ops/resp/cardiopulmonary_qualification_001/runs/RUN_Q_REST_CLOSED.json","sha256":"6756038ad14bc0e34f513a7cb602e592d4531e33116e8ce7ccd48ac9bca11986"},{"name":"summary","path":"docs/ops/resp/cardiopulmonary_qualification_001/S_QUALIFY_RUNS.json","sha256":"f898b4d60a2b2bd2c1f02b519d274f83351e8057af1421055f5b6eb29d602fe2"},{"name":"report","path":"docs/ops/resp/cardiopulmonary_qualification_001/CARDIOPULMONARY_QUALIFICATION_001_REPORT.md","sha256":"64c7c39150fd17b7cf4d42bb7a7d13a90188526ad922d383e953dd66159b448c"},{"name":"systemic_store","path":"tools/resp_liu1998/systemic_store.py","sha256":"0d857d119ecb5890efd4f02387a424a5bef2e75948da78c62cf5557143dd6fd0"}],"source_tree":{"path":"tools/resp_liu1998","tree":"93107ae21759170c57fcbaf663ef6c7c44f5736b","use":"executed in an isolated interpreter to evaluate the R2 organ-flow allocation (systemic_store.build_params)"},"run":"Q_REST_CLOSED","scenario":"Q_FIXED","accepted":{"vq_name":"WAGNER1974","K":6,"N_seg":32,"coupling":true,"plant_name":"BASELINE_031"},"plant":"BASELINE_031","plant_digest":"d036ffd99d4fec85279dfff42d833df7a5212dc7d3bf7454c6af707e652536cd","kernels":{"resp":"606c3375a1c9bb3b7ef442864d3a12dd887b5ed6762514ef59805dee76d3a527","heme":"bf18255bf330cffbe777b992921dc896cd6d2825a728ee7c113c5b575ec7b4ca"},"vq_label":"WAGNER1974_GH6","vq_provenance":"Wagner 1974 air-arm mean log SD Q 0.6144; quiet rest reference; 6-node GH functional copies","circuit":"CV3D-0D (circulation 0.4.0 Regazzoni 2020, CV3D run circuit parameters, 0D elastance heart)","h":0.01,"dt_c":0.0002,"fork_t":900.0,"t_end":1200.0,"breath_window":[1195.0,1200.0],"verdicts":{"1":"PASS","2":"FAIL","3":"FAIL","5":"NO"},"checks":[{"check":"run reached t_end without refusal (s)","expected":1200.0,"got":1200.0,"tol":0,"pass":true},{"check":"accepted configuration K / N_seg","expected":[6.0,32.0],"got":[6.0,32.0],"tol":0,"pass":true},{"check":"report verdicts Q1 PASS \u00b7 Q2 FAIL \u00b7 Q3 FAIL \u00b7 Q5 NO","expected":[1.0,1.0,1.0,1.0],"got":[1.0,1.0,1.0,1.0],"tol":0,"pass":true},{"check":"aortic PO2 / PCO2 / pH, last 60 s (breath records)","expected":[76.46352,42.02682,7.37699],"got":[76.46353,42.02682,7.37699],"tol":1e-05,"pass":true},{"check":"VE L/min, last 60 s","expected":8.19304,"got":8.19304,"tol":1e-09,"pass":true},{"check":"VT L, last 60 s","expected":0.68275,"got":0.68275,"tol":1e-09,"pass":true},{"check":"LV stroke volume mL, last 60 s (beat records)","expected":72.8803,"got":72.8803,"tol":1e-09,"pass":true},{"check":"MAP mmHg = (sys + 2 dia)/3, last 60 s","expected":78.50429,"got":78.50429,"tol":1e-09,"pass":true},{"check":"mixed venous PO2 / PCO2 / pH (pulmonary arterial steps)","expected":[34.63495,52.08112,7.32874],"got":[34.63495,52.08112,7.32874],"tol":1e-09,"pass":true},{"check":"brain-compartment PCO2 (committed, steps)","expected":58.4971,"got":58.4971,"tol":1e-09,"pass":true},{"check":"Pmus cmH2O (steps)","expected":-7.76934,"got":-7.76934,"tol":1e-09,"pass":true},{"check":"commanded VE L/min (steps)","expected":8.57917,"got":8.57917,"tol":1e-09,"pass":true},{"check":"samples in breath (50 ms) / beats / 0.5 s steps","expected":[100.0,5.0,10.0],"got":[100.0,5.0,10.0],"tol":0,"pass":true},{"check":"breath VT vs sampled alveolar-volume swing (L, 50 ms sampling)","expected":0.68287,"got":0.68285,"tol":0.0001,"pass":true},{"check":"breath pleural pressure range vs samples (cmH2O)","expected":[-8.53184,-3.58407],"got":[-8.53184,-3.58452],"tol":0.001,"pass":true},{"check":"loop seam: breath repeats previous breath (V_alv L, ppl cmH2O, V_LV mL)","expected":[0.0,0.0,0.0],"got":[0.0,-0.0,1e-05],"tol":0.0001,"pass":true},{"check":"perfusion shares: sum pi + shunt = 1","expected":1.0,"got":1.0,"tol":1e-12,"pass":true},{"check":"per region: sum beta = sum nu = 1, beta = nu (Wagner rule)","expected":[1.0,1.0,0.0],"got":[1.0,1.0,0.0],"tol":1e-12,"pass":true},{"check":"two mechanical regions take equal perfusion","expected":0.49,"got":0.49,"tol":1e-12,"pass":true},{"check":"tidal shares nu = Gauss-Hermite weights (K = 6)","expected":[0.00256,0.08862,0.40883,0.40883,0.08862,0.00256],"got":[0.00256,0.08862,0.40883,0.40883,0.08862,0.00256],"tol":1e-12,"pass":true},{"check":"ln(V/Q) = sigma x_m at every node; sigma (Wagner 1974)","expected":[0.0,0.61444],"got":[0.0,0.61444],"tol":1e-09,"pass":true},{"check":"organ arterial-flow shares sum to 1 (R2, pinned source)","expected":1.0,"got":1.0,"tol":1e-12,"pass":true},{"check":"organ table length = partition vessel lists","expected":[11.0,11.0],"got":[11.0,11.0],"tol":0,"pass":true},{"check":"organ capillary volumes (pinned table) = run partition V_cap_organs (L)","expected":0.262,"got":0.262,"tol":1e-12,"pass":true},{"check":"blood partition: compartments add to the declared total (L)","expected":5.069,"got":5.069,"tol":1e-09,"pass":true},{"check":"thoracic blood = PA + PV + chambers (L)","expected":0.794,"got":0.794,"tol":1e-12,"pass":true}]},"breath":{"t":[0.01,0.06,0.11,0.16,0.21,0.26,0.31,0.36,0.41,0.46,0.51,0.56,0.61,0.66,0.71,0.76,0.81,0.86,0.91,0.96,1.01,1.06,1.11,1.16,1.21,1.26,1.31,1.36,1.41,1.46,1.51,1.56,1.61,1.66,1.71,1.76,1.81,1.86,1.91,1.96,2.01,2.06,2.11,2.16,2.21,2.26,2.31,2.36,2.41,2.46,2.51,2.56,2.61,2.66,2.71,2.76,2.81,2.86,2.91,2.96,3.01,3.06,3.11,3.16,3.21,3.26,3.31,3.36,3.41,3.46,3.51,3.56,3.61,3.66,3.71,3.76,3.81,3.86,3.91,3.96,4.01,4.06,4.11,4.16,4.21,4.26,4.31,4.36,4.41,4.46,4.51,4.56,4.61,4.66,4.71,4.76,4.81,4.86,4.91,4.96],"V_alv_L":[2.54307,2.54583,2.55385,2.56513,2.581,2.59965,2.61858,2.63702,2.6548,2.67207,2.68896,2.7056,2.72207,2.73841,2.75459,2.77092,2.78826,2.80636,2.82504,2.84414,2.86359,2.88331,2.90318,2.92316,2.94607,2.97124,2.99631,3.02052,3.04357,3.06558,3.08668,3.10697,3.12663,3.1457,3.16419,3.18204,3.19925,3.21576,3.22592,3.22044,3.20365,3.17902,3.14909,3.11587,3.0838,3.05312,3.02235,2.99262,2.965,2.9394,2.91579,2.89416,2.87446,2.85656,2.8403,2.8255,2.812,2.79966,2.78836,2.77798,2.76845,2.75971,2.75099,2.741,2.73328,2.72754,2.72176,2.71528,2.70788,2.69973,2.69106,2.68209,2.67302,2.66398,2.65504,2.64625,2.63763,2.62918,2.62091,2.61285,2.605,2.59739,2.59003,2.58295,2.57926,2.57844,2.5782,2.5777,2.57658,2.57486,2.57267,2.57017,2.56747,2.56464,2.56172,2.55873,2.55567,2.55254,2.54934,2.54608],"ppl_cmH2O":[-3.72315,-4.02171,-4.29086,-4.54198,-4.95149,-5.22949,-5.4526,-5.64991,-5.83653,-6.01899,-6.19514,-6.36743,-6.53404,-6.69485,-6.8496,-6.99707,-7.13376,-7.26054,-7.37835,-7.48783,-7.59224,-7.68631,-7.77381,-7.85553,-8.10257,-8.22514,-8.29334,-8.33682,-8.37128,-8.40367,-8.43017,-8.45687,-8.47982,-8.4988,-8.51348,-8.52368,-8.52969,-8.53184,-8.07279,-7.51228,-7.04666,-6.65112,-6.31591,-6.03167,-5.96053,-5.8004,-5.62014,-5.44015,-5.2674,-5.10765,-4.95789,-4.81967,-4.69018,-4.56864,-4.45425,-4.34632,-4.24463,-4.14906,-4.0594,-3.97534,-3.89716,-3.82319,-3.75624,-3.70576,-3.83776,-3.85186,-3.82465,-3.78415,-3.74494,-3.71324,-3.68754,-3.66716,-3.65069,-3.63734,-3.62626,-3.61676,-3.60866,-3.60193,-3.59647,-3.59212,-3.58879,-3.58612,-3.58452,-3.58757,-3.76327,-3.81315,-3.8147,-3.79712,-3.77593,-3.75816,-3.74321,-3.7305,-3.71946,-3.70969,-3.7007,-3.69209,-3.68393,-3.67637,-3.66949,-3.66326],"dVb_L":[0.01826,0.02197,0.02557,0.02845,-0.01406,-0.02888,-0.03209,-0.03002,-0.02618,-0.02235,-0.01853,-0.01473,-0.01095,-0.00719,-0.00337,0.00058,0.00463,0.00873,0.01284,0.01696,0.02107,0.02515,0.02909,0.03273,-0.00875,-0.02368,-0.02679,-0.02454,-0.0205,-0.01648,-0.01251,-0.00857,-0.00467,-0.00081,0.0031,0.00714,0.01125,0.01541,0.01954,0.02361,0.02759,0.0315,0.0352,0.03826,-0.00432,-0.01935,-0.02273,-0.02085,-0.0172,-0.01358,-0.01001,-0.00649,-0.00301,0.00042,0.00388,0.00745,0.0111,0.01478,0.01846,0.02213,0.02577,0.02938,0.03284,0.03508,-0.0082,-0.02314,-0.02657,-0.02478,-0.02124,-0.01772,-0.01422,-0.01076,-0.00733,-0.00393,-0.0005,0.00306,0.0067,0.01037,0.01406,0.01774,0.02141,0.02505,0.02854,0.03094,-0.01217,-0.02707,-0.03045,-0.02861,-0.02502,-0.02144,-0.01789,-0.01437,-0.01088,-0.00743,-0.00394,-0.00034,0.00335,0.00708,0.01082,0.01455],"p_AR_SYS":[73.169,71.76261,70.39992,69.33139,89.94604,96.63275,97.66315,96.26488,94.11071,92.02372,90.00628,88.05573,86.16956,84.34534,82.58067,80.87299,79.21976,77.61863,76.06749,74.56439,73.10748,71.695,70.32542,69.02903,89.29699,96.16391,97.26237,95.88532,93.7308,91.64193,89.62218,87.66899,85.77989,83.95253,82.18457,80.47347,78.81673,77.21204,75.65736,74.15085,72.6909,71.27591,69.90449,68.76076,89.39144,96.1341,97.18498,95.80303,93.64419,91.54959,89.52548,87.56928,85.67849,83.85073,82.08364,80.37469,78.72133,77.12126,75.57235,74.07266,72.62034,71.21362,69.85094,69.00496,89.88261,96.50077,97.50424,96.10531,93.94506,91.85058,89.82682,87.87116,85.98106,84.15408,82.38782,80.67974,79.02727,77.42806,75.88,74.38109,72.92946,71.52334,70.16114,69.26435,90.0887,96.72035,97.73009,96.33312,94.17475,92.08219,90.06014,88.10595,86.21711,84.39118,82.62578,80.91837,79.26639,77.66752,76.11962,74.62074],"V_LV":[131.11251,132.6133,135.42708,134.90909,89.21103,71.16475,64.47231,62.78004,62.76982,62.76978,62.76975,62.76975,62.76977,65.18235,83.81646,105.96196,115.11134,121.20356,125.62426,128.69821,130.82232,132.31473,135.11682,135.05217,90.09207,71.68955,64.86107,63.12443,63.11215,63.1121,63.11208,63.11208,63.1121,65.33047,84.01095,106.23117,115.39738,121.50031,125.92969,129.0098,131.13812,132.63349,135.44384,135.06284,89.32156,71.14485,64.39289,62.64931,62.63132,62.63128,62.63125,62.63125,62.63127,65.31247,84.1386,106.49744,115.75567,121.92168,126.39504,129.50569,131.65532,133.16573,135.997,135.02191,88.75432,70.82155,64.16208,62.45157,62.43604,62.436,62.43598,62.43597,62.43599,65.24361,84.0488,106.3755,115.628,121.79032,126.2604,129.36866,131.51664,133.02589,135.85362,134.98378,88.83272,70.8789,64.21213,62.50253,62.48761,62.48757,62.48754,62.48754,62.48756,65.17381,83.88816,106.11162,115.31272,121.44029,125.88556,128.97655],"V_RV":[182.83413,186.12376,194.35044,198.85243,195.57702,171.03055,148.19957,134.67896,128.92041,127.89944,127.89943,127.89943,127.89943,129.9935,143.15813,157.76161,167.35601,173.70573,178.38985,182.21639,185.59851,189.17414,197.80113,202.56373,198.58901,173.12581,149.75233,135.89009,129.92812,128.81945,128.81944,128.81944,128.81944,131.45016,145.40604,160.54457,170.45302,176.98573,181.77885,185.65529,189.0313,192.55736,201.16438,205.84954,201.4086,175.26233,151.43152,137.28596,131.16798,129.99896,129.99895,129.99895,129.99895,131.92839,144.94633,159.4504,168.86946,174.98873,179.40787,182.94614,186.02303,189.27681,197.5201,201.98734,198.36622,173.19983,149.94006,136.15603,130.25823,129.18878,129.18877,129.18877,129.18877,130.77758,143.20531,157.32075,166.52429,172.52998,176.89125,180.40343,183.47354,186.72758,194.91416,199.36819,196.1294,171.54638,148.65699,135.10329,129.33501,128.3161,128.31609,128.31608,128.31609,129.9678,142.43861,156.55145,165.7674,171.79686,176.18741,179.73133],"p_AR_PUL":[18.1084,17.64116,17.26297,16.97351,17.5054,22.74068,25.76754,25.59918,23.77852,21.59644,20.04514,19.10643,18.52777,18.15513,17.89242,17.61824,17.20353,16.65945,16.10008,15.60688,15.20316,14.88777,14.64425,14.48005,15.30231,20.79846,23.94892,23.86136,22.11011,19.99231,18.50825,17.65307,17.16723,16.89183,16.72859,16.55453,16.23594,15.78321,15.64754,15.64649,15.66148,15.70578,15.77285,15.87768,17.04768,22.86703,26.22364,26.28059,24.6465,22.63083,21.24232,20.48952,20.10542,19.92761,19.8551,19.76195,19.51525,19.12725,18.71381,18.35755,18.08398,17.88913,17.75701,17.6887,18.5094,24.0501,27.29014,27.2814,25.59406,23.53216,22.09843,21.28423,20.83072,20.58093,20.43638,20.27226,19.95711,19.50402,19.02892,18.6143,18.28591,18.0388,17.85874,17.75112,18.44606,23.86131,27.06426,27.05629,25.38436,23.34415,21.93045,21.12606,20.67704,20.4293,20.28611,20.12409,19.81217,19.36305,18.89207,18.48136],"V_RA":[79.69289,80.11407,75.4829,74.37732,77.56908,80.79347,84.2766,88.03971,91.88632,95.7202,99.53844,103.33879,107.11938,108.78712,99.44085,88.78774,83.24354,80.9911,80.42156,80.71067,81.43609,81.94575,77.2577,76.20442,79.67652,83.15539,86.87571,90.86132,94.91064,98.92517,102.90277,106.84179,110.74131,111.97357,101.92763,90.82029,85.03036,82.64981,81.99517,82.18031,82.78878,83.16726,78.26826,77.0185,80.18411,83.33299,86.70429,90.32338,93.99053,97.60967,101.1806,104.70366,108.17936,109.68111,100.1254,89.19328,83.42572,80.98632,80.24734,80.37502,80.94233,81.29831,76.50917,75.26062,78.24509,81.239,84.47146,87.96406,91.52077,95.04703,98.54162,102.00401,105.43363,107.24294,98.25097,87.6878,82.12419,79.79568,79.12084,79.28959,79.88691,80.27368,75.58115,74.39429,77.43357,80.48443,83.77303,87.32058,90.93239,94.51416,98.06426,101.58182,105.06597,106.86619,97.8848,87.37687,81.85227,79.55029,78.89541,79.08059],"Q_AR_PUL_mean":[23.55095,17.48551,12.38623,5.07557,-3.41078,115.10092,247.08684,275.33028,226.99686,154.23379,90.20241,50.96968,28.52645,15.86455,10.49275,16.80408,30.69984,38.25541,36.57153,30.35154,23.41135,17.38392,12.31421,5.03703,-1.93549,124.18994,257.2679,284.06492,233.61639,158.90134,92.88102,52.4234,29.32377,16.30721,10.6729,16.81981,30.70553,38.29364,36.62487,30.40275,23.45354,17.41627,12.33696,5.04031,-0.90491,130.41528,264.84997,290.91881,238.91243,162.60836,95.022,53.59666,29.97034,16.66783,11.04664,17.36165,31.30202,38.8376,37.06868,30.74282,23.70532,17.59925,12.4666,5.10985,-2.77835,120.22104,253.74051,281.52545,231.83262,157.5974,92.14456,52.03916,29.11744,16.1944,10.82772,17.29883,31.28141,38.81668,37.04565,30.72187,23.68838,17.58637,12.45762,5.10914,-3.5185,114.92349,247.39625,275.87054,227.48594,154.55374,90.39369,51.08226,28.59066,15.90114,10.61559,17.06634,31.01491,38.55111,36.81562,30.53959],"Q_AV_mean":[-0.00076,-0.00074,-0.00071,51.79876,646.62124,233.09567,83.95467,6.25682,-3e-05,-0.00015,-0.00033,-0.00054,-0.00075,-0.00091,-0.00096,-0.00096,-0.00091,-0.00088,-0.00085,-0.00082,-0.0008,-0.00078,-0.00075,6.46613,659.38674,237.71592,85.73729,6.66699,-3e-05,-0.00015,-0.00033,-0.00055,-0.00076,-0.00093,-0.00097,-0.00096,-0.00092,-0.00088,-0.00085,-0.00082,-0.00079,-0.00076,-0.00073,38.1008,651.55043,234.78891,84.96323,7.35614,-3e-05,-0.00014,-0.00032,-0.00053,-0.00073,-0.00089,-0.00092,-0.00092,-0.00088,-0.00084,-0.00081,-0.00078,-0.00075,-0.00073,-0.0007,97.50958,642.6906,231.65264,83.73897,6.98421,-3e-05,-0.00014,-0.00032,-0.00052,-0.00073,-0.00088,-0.00092,-0.00092,-0.00087,-0.00084,-0.00081,-0.00078,-0.00075,-0.00073,-0.0007,86.98437,643.39718,231.93118,83.81142,6.91123,-3e-05,-0.00014,-0.00032,-0.00053,-0.00073,-0.00089,-0.00093,-0.00092,-0.00088,-0.00084,-0.00081,-0.00078],"Q_VEN_SYS_mean":[74.20347,73.87402,70.41995,65.88409,63.20189,66.03676,72.22202,76.70836,76.84591,76.55926,76.22849,75.85524,75.44419,75.24129,77.36212,80.0132,81.51123,82.15392,82.33871,82.27044,82.0574,81.11863,77.04028,71.88812,68.57052,70.96559,76.85297,81.02238,80.72142,79.99955,79.24789,78.46842,77.66822,77.17732,79.11485,81.53431,82.77141,83.14282,82.20298,80.59635,79.10286,77.08255,72.0538,66.10407,62.23094,64.20524,69.72905,73.55803,72.96563,71.99538,71.03438,70.08117,69.13666,68.41702,70.0526,72.27761,73.38207,73.66419,73.52279,73.16224,72.68782,71.52269,67.28704,62.06211,58.8547,61.26106,67.05078,71.13902,70.90059,70.27326,69.63586,68.98738,68.32747,67.82242,69.57298,71.9449,73.22038,73.68247,73.7191,73.52941,73.21584,72.2093,68.15771,63.09616,59.98114,62.39973,68.16152,72.23434,72.00737,71.38469,70.74423,70.08644,69.41191,68.89842,70.64018,72.98758,74.23964,74.67989,74.69524,74.48437],"p_VEN_SYS":[30.25266,30.18081,30.11118,30.05139,30.05855,30.15189,30.2477,30.3187,30.37122,30.41181,30.44117,30.45999,30.46889,30.46822,30.45179,30.41342,30.3564,30.28581,30.20463,30.11466,30.01704,29.91334,29.81474,29.72878,29.70911,29.77877,29.85335,29.90483,29.93976,29.96479,29.98054,29.98764,29.9866,29.9776,29.9537,29.90884,29.84645,29.77166,29.68903,29.60444,29.5182,29.43085,29.35291,29.29125,29.30161,29.40294,29.51012,29.59535,29.6652,29.72606,29.7784,29.82265,29.85921,29.88828,29.90363,29.89879,29.87689,29.84283,29.79949,29.74848,29.6908,29.6279,29.57071,29.52649,29.55437,29.67042,29.79027,29.8868,29.96641,30.03542,30.09441,30.1439,30.18439,30.21623,30.23376,30.2305,30.20945,30.17547,30.13142,30.07895,30.01911,29.95337,29.89258,29.84403,29.86649,29.97693,30.09135,30.18261,30.25697,30.32075,30.37454,30.41891,30.45438,30.4813,30.49394,30.48593,30.46026,30.4218,30.37339,30.31668],"dVdt_L_s":[0.0552,0.10779,0.19303,0.27147,0.34518,0.37578,0.37369,0.36226,0.35044,0.3416,0.33533,0.33112,0.3281,0.32515,0.32516,0.33674,0.35439,0.36774,0.37776,0.38549,0.39169,0.39599,0.39855,0.42886,0.48075,0.50243,0.49276,0.47258,0.45068,0.43106,0.41389,0.39955,0.38733,0.37553,0.36339,0.35061,0.33716,0.26675,0.04681,-0.22272,-0.41424,-0.54555,-0.63145,-0.65293,-0.62754,-0.61456,-0.60502,-0.57341,-0.53217,-0.49214,-0.4524,-0.41334,-0.37599,-0.34158,-0.31059,-0.28296,-0.25837,-0.23645,-0.21682,-0.19903,-0.18276,-0.17463,-0.18702,-0.1771,-0.1346,-0.11526,-0.12268,-0.13875,-0.15543,-0.16823,-0.17643,-0.1804,-0.18111,-0.17975,-0.17726,-0.17419,-0.17077,-0.16714,-0.16328,-0.15911,-0.1546,-0.14976,-0.14436,-0.1077,-0.04514,-0.01053,-0.00733,-0.01626,-0.02847,-0.03902,-0.04686,-0.05209,-0.05535,-0.05744,-0.05903,-0.0605,-0.06194,-0.06334,-0.06458,-0.06514]},"steps":[{"t0":0.0,"t1":0.5,"Pmus":-7.7718,"VE_cmd":8.583,"P_brain_CO2":58.496,"AR_SYS":[76.4815,41.9968,7.3772],"VEN_PUL":[76.1944,42.311,7.3751],"AR_PUL":[34.6388,52.0853,7.3287],"RA":[34.6262,52.0964,7.3287]},{"t0":0.5,"t1":1.0,"Pmus":-7.7679,"VE_cmd":8.5769,"P_brain_CO2":58.5,"AR_SYS":[76.4815,41.9968,7.3772],"VEN_PUL":[76.3376,42.3974,7.3746],"AR_PUL":[34.6388,52.0853,7.3287],"RA":[34.6265,52.0965,7.3287]},{"t0":1.0,"t1":1.5,"Pmus":-7.7721,"VE_cmd":8.5834,"P_brain_CO2":58.496,"AR_SYS":[76.4889,41.9977,7.3772],"VEN_PUL":[76.1071,42.3039,7.3752],"AR_PUL":[34.6376,52.0863,7.3287],"RA":[34.6266,52.0966,7.3287]},{"t0":1.5,"t1":2.0,"Pmus":-7.7683,"VE_cmd":8.5776,"P_brain_CO2":58.5,"AR_SYS":[76.4889,41.9977,7.3772],"VEN_PUL":[76.3708,42.2135,7.3758],"AR_PUL":[34.6376,52.0863,7.3287],"RA":[34.6268,52.0966,7.3287]},{"t0":2.0,"t1":2.5,"Pmus":-7.7725,"VE_cmd":8.584,"P_brain_CO2":58.497,"AR_SYS":[76.4747,42.0419,7.3769],"VEN_PUL":[76.2456,41.834,7.3783],"AR_PUL":[34.6365,52.086,7.3287],"RA":[34.6268,52.0967,7.3287]},{"t0":2.5,"t1":3.0,"Pmus":-7.7684,"VE_cmd":8.5777,"P_brain_CO2":58.501,"AR_SYS":[76.4747,42.0419,7.3769],"VEN_PUL":[76.5146,41.7846,7.3786],"AR_PUL":[34.6365,52.086,7.3287],"RA":[34.6268,52.0967,7.3287]},{"t0":3.0,"t1":3.5,"Pmus":-7.7726,"VE_cmd":8.5841,"P_brain_CO2":58.496,"AR_SYS":[76.4613,42.0636,7.3767],"VEN_PUL":[76.3641,41.7424,7.3789],"AR_PUL":[34.6376,52.0853,7.3287],"RA":[34.6266,52.0968,7.3287]},{"t0":3.5,"t1":4.0,"Pmus":-7.7683,"VE_cmd":8.5776,"P_brain_CO2":58.5,"AR_SYS":[76.4613,42.0636,7.3767],"VEN_PUL":[76.5837,41.7703,7.3787],"AR_PUL":[34.6376,52.0853,7.3287],"RA":[34.6266,52.0969,7.3287]},{"t0":4.0,"t1":4.5,"Pmus":-7.7723,"VE_cmd":8.5838,"P_brain_CO2":58.496,"AR_SYS":[76.466,42.0357,7.3769],"VEN_PUL":[76.3628,41.9388,7.3776],"AR_PUL":[34.6389,52.0852,7.3287],"RA":[34.6265,52.097,7.3287]},{"t0":4.5,"t1":5.0,"Pmus":-7.768,"VE_cmd":8.5771,"P_brain_CO2":58.5,"AR_SYS":[76.466,42.0357,7.3769],"VEN_PUL":[76.5308,42.018,7.377],"AR_PUL":[34.6389,52.0852,7.3287],"RA":[34.6266,52.0971,7.3287]}],"beats":[{"t0":0.0,"t1":1.0,"SV_LV":72.657,"SV_RV":70.953,"pAO":[69.33,97.7],"ppl_mean":-6.01},{"t0":1.0,"t1":2.0,"SV_LV":72.005,"SV_RV":73.744,"pAO":[69.03,97.29],"ppl_mean":-8.202},{"t0":2.0,"t1":3.0,"SV_LV":72.813,"SV_RV":75.851,"pAO":[68.76,97.22],"ppl_mean":-5.112},{"t0":3.0,"t1":4.0,"SV_LV":73.561,"SV_RV":72.799,"pAO":[68.79,97.55],"ppl_mean":-3.706},{"t0":4.0,"t1":5.0,"SV_LV":73.366,"SV_RV":71.052,"pAO":[69.1,97.77],"ppl_mean":-3.705}],"record":{"VT_L":0.68287,"VE_L_min":8.1944,"VO2_mL_min":300.07621,"VCO2_mL_min":237.78905,"Pa_aortic":[76.4744,42.0271,7.377],"ppl_range":[-8.5318,-3.5841],"dVb_range_mL":[-32.0914,38.2578],"p_AR_SYS_range":[68.7608,97.7715],"Q_pul_mean_L_min":4.37277,"Q_sys_mean_L_min":4.37277,"Pmus":-7.77184},"last60":{"Pa":[76.46352430797623,42.02681666086049,7.376992856828572],"Pv":[34.63494633875996,52.08111651699619,7.328743832161207],"VE":8.193042229881447,"VT":0.6827535191567872,"SV":72.88029935455185,"MAP":78.50428692058864,"P_brain":58.497102500911524,"Pmus":-7.769341305647081,"VE_cmd":8.57917448986881},"units":[{"region":1,"copy":1,"pi":0.007994947851075754,"beta":0.0025557844020562483,"nu":0.0025557844020562483,"vq_rel":0.12969477004509872},{"region":1,"copy":2,"pi":0.11477598974601584,"beta":0.0886157460419145,"nu":0.0886157460419145,"vq_rel":0.3132374898410122},{"region":1,"copy":3,"pi":0.24228306794513632,"beta":0.4088284695560292,"nu":0.4088284695560292,"vq_rel":0.6845922056611009},{"region":1,"copy":4,"pi":0.11354995456829439,"beta":0.4088284695560292,"nu":0.4088284695560292,"vq_rel":1.4607236128759524},{"region":1,"copy":5,"pi":0.011261559003311309,"beta":0.0886157460419145,"nu":0.0886157460419145,"vq_rel":3.1924658842961726},{"region":1,"copy":6,"pi":0.00013448088616637238,"beta":0.0025557844020562483,"nu":0.0025557844020562483,"vq_rel":7.710411141885447},{"region":2,"copy":1,"pi":0.007994947851075754,"beta":0.0025557844020562483,"nu":0.0025557844020562483,"vq_rel":0.12969477004509872},{"region":2,"copy":2,"pi":0.11477598974601584,"beta":0.0886157460419145,"nu":0.0886157460419145,"vq_rel":0.3132374898410122},{"region":2,"copy":3,"pi":0.24228306794513632,"beta":0.4088284695560292,"nu":0.4088284695560292,"vq_rel":0.6845922056611009},{"region":2,"copy":4,"pi":0.11354995456829439,"beta":0.4088284695560292,"nu":0.4088284695560292,"vq_rel":1.4607236128759524},{"region":2,"copy":5,"pi":0.011261559003311309,"beta":0.0886157460419145,"nu":0.0886157460419145,"vq_rel":3.1924658842961726},{"region":2,"copy":6,"pi":0.00013448088616637238,"beta":0.0025557844020562483,"nu":0.0025557844020562483,"vq_rel":7.710411141885447}],"shunt":0.02,"regions":2,"copies":6,"N_seg":32,"organs":[{"name":"adipose","share":0.05299091108150365,"V_cap_mL":11.0,"V_art_mL":55.48530834710088,"V_ven_mL":236.84127524039036,"returns":true},{"name":"bone","share":0.05299091108150365,"V_cap_mL":11.0,"V_art_mL":71.33825358912969,"V_ven_mL":312.52363762923693,"returns":true},{"name":"brain","share":0.12717818659560876,"V_cap_mL":27.0,"V_art_mL":30.913243221956204,"V_ven_mL":113.0783532162766,"returns":true},{"name":"gi","share":0.16482202713820074,"V_cap_mL":40.0,"V_art_mL":100.66620228688302,"V_ven_mL":292.04488074754903,"returns":false},{"name":"heart","share":0.04239272886520292,"V_cap_mL":9.0,"V_art_mL":7.92647262101441,"V_ven_mL":34.72484862547077,"returns":true},{"name":"kidneys","share":0.20136546210971387,"V_cap_mL":42.0,"V_art_mL":44.388246677680705,"V_ven_mL":165.61081652147595,"returns":true},{"name":"liver","share":0.05951906535546138,"V_cap_mL":54.0,"V_art_mL":83.22796252065132,"V_ven_mL":510.18816057422436,"returns":true},{"name":"lungs","share":0.026495455540751826,"V_cap_mL":6.0,"V_art_mL":17.438239766231703,"V_ven_mL":79.24388532479226,"returns":true},{"name":"muscle","share":0.15566524785274516,"V_cap_mL":38.0,"V_art_mL":164.07798325499832,"V_ven_mL":694.4969725094153,"returns":true},{"name":"skin","share":0.05299091108150365,"V_cap_mL":11.0,"V_art_mL":39.63236310507206,"V_ven_mL":162.04929358553025,"returns":true},{"name":"rest","share":0.06358909329780438,"V_cap_mL":13.0,"V_art_mL":41.21765762927494,"V_ven_mL":168.28195872343525,"returns":true}],"Q_mean_L_min":4.372914258271847,"Q0_source_L_min":5.200072492046484,"partition":{"V_AR_SYS_ref":0.17168806698000685,"V_VEN_SYS_ref":0.34091591730220305,"V_chambers_ref":0.43234911806953025,"V_AR_PUL_ref":0.07897703400223097,"V_VEN_PUL_ref":0.28267398764605783,"V_thoracic_ref":0.7940001397178191,"V_cap_resp":0.075,"V_art_vessels":[0.055485,0.071338,0.030913,0.100666,0.007926,0.044388,0.083228,0.017438,0.164078,0.039632,0.041218],"V_ven_vessels":[0.236841,0.312524,0.113078,0.292045,0.034725,0.165611,0.510188,0.079244,0.694497,0.162049,0.168282],"V_cap_organs":0.262,"scale_art":0.7926472621014411,"scale_ven":0.8903807339864299,"source_art_total":0.8280000000000001,"source_ven_total":3.11,"total_blood_ref_L":5.069000139717819},"ppl_ref":-5.346926976139353,"Vb_ref_L":0.7940001397178191}</script>
+<script>
+// Report failures on the actual page, including dependency loading failures.
+window.addEventListener('error', (e) => {
+  if (!e.message && e.target?.tagName !== 'SCRIPT') return;
+  const el = document.getElementById('loading');
+  if (!el) return;
+  el.style.display = 'grid'; el.style.zIndex = '20'; el.style.pointerEvents = 'none';
+  el.textContent = 'Viewer error: ' + (e.message || 'JavaScript module could not load; check network or browser console.');
+}, true);
+window.addEventListener('unhandledrejection', (e) => {
+  const el = document.getElementById('loading');
+  if (!el) return;
+  el.style.display = 'grid'; el.style.zIndex = '20';
+  el.textContent = 'Viewer error: ' + String(e.reason?.message || e.reason);
+});
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const D = JSON.parse($('#organ-data').textContent), PV = D.provenance, B = D.breath, P = D.partition;
+const T = 5.0, NS = B.t.length, DTS = 0.05, T0 = B.t[0];
+const K = D.copies, J = D.regions, U = D.units;
+
+// ---------------------------------------------------------------- time sampling (cyclic: the breath repeats to 2e-7 L)
+const wrap = (t) => ((t % T) + T) % T;
+function samp(a, t) { let u = wrap(t) - T0; if (u < 0) u += T; const x = u / DTS, i = Math.floor(x), f = x - i; const a0 = a[i % NS], a1 = a[(i + 1) % NS]; return a0 + (a1 - a0) * f; }
+const ST = D.steps, mids = ST.map((s) => (s.t0 + s.t1) / 2);
+function stepVal(key, j, t) { // smooth through 0.5 s step means (cyclic), component j
+  const tt = wrap(t); let i = mids.findIndex((m) => m > tt); if (i < 0) i = ST.length; const i0 = (i - 1 + ST.length) % ST.length, i1 = i % ST.length;
+  let m0 = mids[i0], m1 = mids[i1]; if (m1 <= m0) m1 += T; let x = tt; if (x < m0) x += T; const f = (x - m0) / (m1 - m0);
+  const v0 = j == null ? ST[i0][key] : ST[i0][key][j], v1 = j == null ? ST[i1][key] : ST[i1][key][j]; return v0 + (v1 - v0) * f;
+}
+const stepAt = (t) => ST[Math.min(ST.length - 1, Math.floor(wrap(t) / 0.5))];
+const mean = (a) => a.reduce((s, v) => s + v, 0) / a.length;
+const VLA = (P.V_chambers_ref * 1000) - mean(B.V_LV) - mean(B.V_RV) - mean(B.V_RA);   // drawn constant; not recorded
+const meanV = {RA:mean(B.V_RA), RV:mean(B.V_RV), LV:mean(B.V_LV)};
+const Qsys = (D.record.Q_sys_mean_L_min * 1000) / 60;                                     // mL/s, breath record
+
+// ---------------------------------------------------------------- colour
+const PO2_LO = 25, PO2_HI = 105;
+const STOPS = [[0, [0.23, 0.25, 0.56]], [0.35, [0.47, 0.22, 0.52]], [0.62, [0.71, 0.16, 0.24]], [1, [0.93, 0.27, 0.2]]];
+function ramp(stops, u) { u = Math.min(1, Math.max(0, u)); for (let i = 1; i < stops.length; i++) if (u <= stops[i][0]) { const [a, ca] = stops[i - 1], [b, cb] = stops[i], f = (u - a) / (b - a); return ca.map((v, k) => v + (cb[k] - v) * f); } return stops[stops.length - 1][1]; }
+const po2Col = (p) => ramp(STOPS, (p - PO2_LO) / (PO2_HI - PO2_LO));
+const VQS = [[0, [0.2, 0.4, 0.75]], [0.5, [0.86, 0.85, 0.82]], [1, [0.85, 0.47, 0.13]]];
+const vqCol = (r) => ramp(VQS, (Math.log(r) / Math.log(8)) * 0.5 + 0.5);
+
+// ---------------------------------------------------------------- scene
+const canvas = $('#gl');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(30, 1, 1, 2000);
+const controls = new OrbitControls(camera, canvas); controls.enableDamping = true; controls.dampingFactor = 0.08; controls.autoRotateSpeed = 0.6;
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8077, 1.25));
+const sun = new THREE.DirectionalLight(0xffffff, 1.5); sun.position.set(30, 60, 80); scene.add(sun);
+const fill = new THREE.DirectionalLight(0xffffff, 0.5); fill.position.set(-60, -20, -40); scene.add(fill);
+const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
+const rOf = (mL) => Math.cbrt((3 * Math.max(mL, 1e-6)) / (4 * Math.PI));     // 1 mL = 1 cm^3
+const HOME = { az: 0.0, el: 0.1, r: 228, target: V3(0, -10, 0) };
+function homeView(az = HOME.az, el = HOME.el, r = HOME.r) { controls.target.copy(HOME.target); camera.position.set(HOME.target.x + r * Math.sin(az) * Math.cos(el), HOME.target.y + r * Math.sin(el), HOME.target.z + r * Math.cos(az) * Math.cos(el)); controls.update(); }
+
+function tube(pts, rad, color, opacity = 0.34) {
+  const c = new THREE.CatmullRomCurve3(pts, false, 'centripetal');
+  const m = new THREE.Mesh(new THREE.TubeGeometry(c, Math.max(8, pts.length * 10), rad, 10, false), new THREE.MeshStandardMaterial({ color, roughness: 0.55, metalness: 0, transparent: opacity < 1, opacity, depthWrite: opacity >= 1 }));
+  scene.add(m); return { mesh: m, curve: c };
+}
+function ball(color, opacity = 1, seg = 40) { const m = new THREE.Mesh(new THREE.SphereGeometry(1, seg, seg / 2), new THREE.MeshStandardMaterial({ color, roughness: 0.6, transparent: opacity < 1, opacity, depthWrite: opacity >= 1 })); scene.add(m); return m; }
+
+// --- two mechanical regions (Weibel subtrees), each with K functional copies on a ring ordered by V/Q
+const RC = [V3(-19, 8, 0), V3(19, 8, 0)], RING = 11.5, SIDE = [-1, 1];
+const meanVal = mean(B.V_alv_L) * 1000;
+const copyVol = (t, c) => samp(B.V_alv_L, t) * 1000 * 0.5 * U[c].beta;            // schematic split, see details
+const rMean = U.slice(0, K).map((u) => rOf(meanVal * 0.5 * u.beta));
+const ang = [0]; for (let c = 1; c < K; c++) ang.push(ang[c - 1] + 2 * Math.asin(Math.min(0.999, (rMean[c - 1] + rMean[c] + 1.8) / (2 * RING))));
+const span = ang[K - 1];
+const copies = [];   // {j,c,u,pos,ball,chain}
+for (let j = 0; j < J; j++) for (let c = 0; c < K; c++) {   // lateral semicircle, lowest V/Q at the bottom
+  const u = U[j * K + c], phi = ang[c] - span / 2, dir = V3(SIDE[j] * Math.cos(phi), Math.sin(phi), 0);
+  copies.push({ j, c, u, dir, pos: RC[j].clone().addScaledVector(dir, RING), ball: ball(0xd9c6bd, 0.85) });
+}
+const regionHull = RC.map((c, j) => { const m = ball(0xc9b8ae, 0.07, 48); m.position.copy(c).add(V3(SIDE[j] * 5, 0, 0)); m.scale.set(13.5, RING + 6.5, 9); return m; });
+
+// --- airways: mouth/trachea, main bronchi, gen-16 face (manifold), one duct per copy (functional, no subtree)
+const MAN = RC.map((c, j) => c.clone().add(V3(-SIDE[j] * 3, 2.5, -1.2)));
+const airMat = 0xcdbfb3;
+const trachea = tube([V3(0, 36, -1), V3(0, 28, -1), V3(0, 22, -1.2)], 0.95, airMat, 0.6);
+const bronchi = MAN.map((m) => tube([V3(0, 22, -1.2), V3(m.x * 0.5, 19.5, -1.2), m], 0.62, airMat, 0.6));
+const ducts = copies.map((q) => { const d = q.pos.clone().sub(MAN[q.j]).normalize(); const end = q.pos.clone().addScaledVector(d, -rMean[q.c] * 0.7); return tube([MAN[q.j], MAN[q.j].clone().lerp(end, 0.5).add(V3(0, 0, -0.6)), end], 0.12 + 0.5 * Math.sqrt(q.u.nu), airMat, 0.6); });
+
+// --- 0D elastance heart (CV3D circuit): chambers are spheres of their volume; LA not in the sample record
+const HC = { RA: V3(-4.2, -6, 7), RV: V3(-1.6, -12.5, 9), LA: V3(4.2, -5, 4), LV: V3(3.6, -12, 7.5) };
+const ch = {}; for (const k of Object.keys(HC)) { ch[k] = ball(0x9b3b3b, 0.92, 36); ch[k].position.copy(HC[k]); }
+// --- pulmonary circulation
+const PAB = V3(0, 0, 2), PVJ = RC.map((c, j) => c.clone().add(V3(-SIDE[j] * 5, -4, 3.5))), PAJ = RC.map((c, j) => c.clone().add(V3(-SIDE[j] * 5, -1, -3.2)));
+const pa = tube([HC.RV, V3(-0.8, -6, 7), PAB], 1.0, 0x6a4b8c);
+const paJ = PAJ.map((p) => tube([PAB, V3(p.x * 0.45, 1.5, -0.5), p], 0.75, 0x6a4b8c));
+const shunt = tube([PAB, V3(2, -1.5, 3.4), HC.LA], 0.18, 0x8c6aa8, 0.6);
+const pvJ = PVJ.map((p) => tube([p, V3(p.x * 0.45, -3, 4), HC.LA], 0.8, 0xb8443a));
+// capillary chain: inlet from the region's arterial point, arc over the front of the copy, outlet to the region's vein
+for (const q of copies) {
+  const r = rMean[q.c] + 0.35, n = 16, pts = [];
+  for (let i = 0; i <= n; i++) { const w = -1.15 + (2.3 * i) / n; pts.push(V3(q.pos.x + r * Math.sin(w) * 0.85, q.pos.y + r * Math.cos(w) * 0.25 - 0.3, q.pos.z + r * Math.cos(w))); }
+  const radC = 0.08 + 0.55 * Math.sqrt(q.u.pi);
+  const inA = tube([PAJ[q.j], PAJ[q.j].clone().lerp(pts[0], 0.6), pts[0]], radC * 0.8, 0x6a4b8c);
+  const outV = tube([pts[n], pts[n].clone().lerp(PVJ[q.j], 0.5), PVJ[q.j]], radC * 0.8, 0xb8443a);
+  const geo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 64, radC, 8, false);
+  const col = new Float32Array(geo.attributes.position.count * 3); geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, transparent: true, opacity: 0.8 })); scene.add(mesh);
+  q.chain = { mesh, pts, rad: radC, inA, outV, curve: new THREE.CatmullRomCurve3(pts) };
+}
+// --- systemic circulation: aorta, Magor-Elliott organ beds (R2 allocation), vena cava
+const AOD = V3(0, -21, -2), VCI = V3(-3, -21, -4.5);
+const ao = tube([HC.LV, V3(3.2, -4, 10), V3(1.2, 2, 6), V3(1.5, 0, -2), V3(0.8, -14, -2.5), AOD], 0.95, 0xb8443a);
+const vc = tube([VCI, V3(-3.6, -15, -3), V3(-4.4, -8, 3), HC.RA], 1.05, 0x5a3d7a);
+const O = D.organs, NO = O.length, beds = [];
+for (let i = 0; i < NO; i++) {
+  const o = O[i], x = -42 + (84 * i) / (NO - 1), y = -31 + 3 * Math.cos(((i - (NO - 1) / 2) / (NO - 1)) * Math.PI), pos = V3(x, y, 0);
+  const R = rOf(o.V_cap_mL + o.V_art_mL + o.V_ven_mL), m = ball(0xcab3a8, 0.35, 32); m.position.copy(pos); m.scale.setScalar(R);
+  const inP = V3(x - R * 0.55, y + R * 0.75, 0), outP = V3(x + R * 0.55, y + R * 0.75, 0);
+  const art = tube([AOD, V3((AOD.x + x) / 2, -24, -1.5), inP], 0.18 + 0.7 * Math.sqrt(o.share), 0xb8443a);
+  beds.push({ o, pos, R, m, inP, outP, art });
+}
+const LIV = O.findIndex((o) => o.name === 'liver'), GI = O.findIndex((o) => o.name === 'gi');
+for (const b of beds) {
+  const tgt = b.o.returns ? VCI : beds[LIV].inP;
+  b.ven = tube(b.o.returns ? [b.outP, V3((b.outP.x + VCI.x) / 2, -26, -4.5), VCI] : [b.outP, V3((b.outP.x + tgt.x) / 2, -27, 2.5), tgt], 0.22 + 0.75 * Math.sqrt(b.o.share), 0x5a3d7a);
+  b.capPath = new THREE.CatmullRomCurve3([b.inP, V3(b.pos.x - b.R * 0.3, b.pos.y - b.R * 0.3, 0), V3(b.pos.x + b.R * 0.3, b.pos.y - b.R * 0.3, 0), b.outP]);
+}
+// --- chest wall (0D compliance): shell height tracks thoracic gas + blood volume; tinted by pleural pressure
+const shell = ball(0xd8cfc7, 0.13, 64); shell.position.set(0, 6, -1); shell.material.side = THREE.DoubleSide;
+const thorV = (t) => samp(B.V_alv_L, t) + D.Vb_ref_L + samp(B.dVb_L, t);
+const thorMean = mean(B.V_alv_L.map((v, i) => v + D.Vb_ref_L + B.dVb_L[i]));
+
+// ---------------------------------------------------------------- schematic blood transport (recorded cycle-mean throughput)
+const E = [];   // edges: {name, V(t) mL, Q(t) mL/s, path(s,t)->Vector3, spread(t), po2(s,t), next:[[idx,w]]}
+const add = (e) => (E.push(e), E.length - 1);
+const qp = () => Qsys; // mean closed-loop flow; sparse pulsatile samples do not close every compartment
+const sAr = (t) => stepVal('AR_SYS', 0, t), sVP = (t) => stepVal('VEN_PUL', 0, t), sAP = (t) => stepVal('AR_PUL', 0, t), sRA = (t) => stepVal('RA', 0, t);
+const onCurve = (c) => (s) => c.getPointAt(Math.min(1, Math.max(0, s)));
+const iVC = add({ name: 'vena cava', V: () => P.V_VEN_SYS_ref * 1000, Q: () => Qsys, path: onCurve(vc.curve), spread: () => 0.7, po2: (s, t) => sRA(t) });
+const chamberPath = (a, b) => (s) => a.clone().lerp(b, s);
+const iRA = add({ name: 'RA', V: () => meanV.RA, Q: () => Qsys, path: chamberPath(HC.RA.clone().add(V3(0, 1, 0)), HC.RA.clone().add(V3(1, -1.5, 0.5))), spread: (t) => 0.75 * rOf(samp(B.V_RA, t)), po2: (s, t) => sRA(t) });
+const iRV = add({ name: 'RV', V: () => meanV.RV, Q: () => Qsys, path: chamberPath(HC.RV.clone().add(V3(-1, 1, 0)), HC.RV.clone().add(V3(0.5, 1.5, 0))), spread: (t) => 0.75 * rOf(samp(B.V_RV, t)), po2: (s, t) => sAP(t) });
+const iPA = add({ name: 'pulmonary artery', V: () => P.V_AR_PUL_ref * 1000, Q: qp, path: onCurve(pa.curve), spread: () => 0.75, po2: (s, t) => sAP(t) });
+const iPAJ = paJ.map((p, j) => add({ name: `PA region ${j + 1}`, V: () => 1, Q: (t) => qp(t) * (1-D.shunt)/J, path: onCurve(p.curve), spread: () => 0.5, po2: (s, t) => sAP(t), zero: true }));
+const iShunt = add({ name: 'shunt', V: () => 1, Q: (t) => qp(t) * D.shunt, path: onCurve(shunt.curve), spread: () => 0.1, po2: (s, t) => sAP(t), zero: true });
+const iCh = copies.map((q) => add({ name: `chain ${q.j + 1}.${q.c + 1}`, V: () => P.V_cap_resp * 1000 * 0.5 * q.u.beta, Q: (t) => qp(t) * q.u.pi, path: onCurve(q.chain.curve), spread: () => q.chain.rad * 0.6, po2: (s, t) => sAP(t) + (sVP(t) - sAP(t)) * s }));
+const iPV = pvJ.map((p, j) => add({ name: `pulmonary vein ${j + 1}`, V: () => P.V_VEN_PUL_ref * 1000 * 0.5, Q: (t) => qp(t) * (1-D.shunt)/J, path: onCurve(p.curve), spread: () => 0.6, po2: (s, t) => sVP(t) }));
+const iLA = add({ name: 'LA', V: () => VLA, Q: () => Qsys, path: chamberPath(HC.LA.clone().add(V3(0, 1, 0)), HC.LA.clone().add(V3(-0.5, -1.5, 1))), spread: () => 0.75 * rOf(VLA), po2: (s, t) => sVP(t) });
+const iLV = add({ name: 'LV', V: () => meanV.LV, Q: () => Qsys, path: chamberPath(HC.LV.clone().add(V3(0, -1, 0)), HC.LV.clone().add(V3(-0.3, 2, 1))), spread: (t) => 0.75 * rOf(samp(B.V_LV, t)), po2: (s, t) => sVP(t) });
+const iAO = add({ name: 'aorta + arteries', V: () => P.V_AR_SYS_ref * 1000, Q: () => Qsys, path: onCurve(ao.curve), spread: () => 0.7, po2: (s, t) => sAr(t) });
+const iArt = [], iCap = [], iVen = [];
+for (const b of beds) {
+  const qb = b.o.name === 'liver' ? O[LIV].share + O[GI].share : b.o.share;
+  iArt.push(add({ name: `${b.o.name} arteries`, V: () => b.o.V_art_mL, Q: () => Qsys * b.o.share, path: onCurve(b.art.curve), spread: () => 0.25, po2: (s, t) => sAr(t) }));
+  iCap.push(add({ name: `${b.o.name} capillaries`, V: () => b.o.V_cap_mL, Q: () => Qsys * qb, path: onCurve(b.capPath), spread: () => b.R * 0.45, po2: (s, t) => sAr(t) + (sRA(t) - sAr(t)) * s }));
+  iVen.push(add({ name: `${b.o.name} veins`, V: () => b.o.V_ven_mL, Q: () => Qsys * qb, path: onCurve(b.ven.curve), spread: () => 0.3, po2: (s, t) => sRA(t) }));
+}
+// topology
+E[iVC].next = [[iRA, 1]]; E[iRA].next = [[iRV, 1]]; E[iRV].next = [[iPA, 1]];
+E[iPA].next = [...iPAJ.map((k) => [k, (1-D.shunt)/J]), [iShunt, D.shunt]];
+iPAJ.forEach((k, j) => { E[k].next = copies.map((q, u) => [iCh[u], q.j === j ? q.u.pi : 0]).filter((x) => x[1] > 0); });
+iCh.forEach((k, u) => { E[k].next = [[iPV[copies[u].j], 1]]; });
+iPV.forEach((k) => { E[k].next = [[iLA, 1]]; }); E[iShunt].next = [[iLA, 1]];
+E[iLA].next = [[iLV, 1]]; E[iLV].next = [[iAO, 1]];
+E[iAO].next = beds.map((b, i) => [iArt[i], b.o.share]);
+beds.forEach((b, i) => { E[iArt[i]].next = [[iCap[i], 1]]; E[iCap[i]].next = [[iVen[i], 1]]; E[iVen[i]].next = b.o.returns ? [[iVC, 1]] : [[iCap[LIV], 1]]; });
+const pickNext = (e) => { const nx = E[e].next, tot = nx.reduce((s, x) => s + x[1], 0); let u = Math.random() * tot; for (const [k, w] of nx) { if ((u -= w) <= 0) return k; } return nx[nx.length - 1][0]; };
+const nextStorage = (e) => { let k = pickNext(e); for (let i=0; E[k].zero && i<E.length; i++) k = pickNext(k); return k; };
+
+const NP = 6000, pe = new Int32Array(NP), ps = new Float32Array(NP), poff = new Float32Array(NP * 3);
+{ // seed in proportion to compartment volume at t = 0 (zero-volume connectors excluded)
+  const vols = E.map((e) => (e.zero ? 0 : e.V(0))), tot = vols.reduce((a, b) => a + b, 0);
+  for (let i = 0; i < NP; i++) { let u = Math.random() * tot, k = 0; for (; k < E.length; k++) if ((u -= vols[k]) <= 0) break; pe[i] = Math.min(k, E.length - 1); ps[i] = Math.random(); const v = V3(Math.random() * 2 - 1, Math.random() * 2 - 1, Math.random() * 2 - 1); if (v.length() > 1) v.setLength(Math.random()); poff.set([v.x, v.y, v.z], 3 * i); }
+}
+const pGeo = new THREE.BufferGeometry(), pPos = new Float32Array(NP * 3), pCol = new Float32Array(NP * 3);
+pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3)); pGeo.setAttribute('color', new THREE.BufferAttribute(pCol, 3));
+const dot = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.55, 'rgba(255,255,255,.9)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
+const blood = new THREE.Points(pGeo, new THREE.PointsMaterial({ size: 1.0, map: dot, vertexColors: true, transparent: true, depthWrite: false, alphaTest: 0.05 })); blood.frustumCulled = false; scene.add(blood);
+function advect(t0, dt) {
+  const n = Math.max(1, Math.ceil(dt / 0.01)), h = dt / n;
+  for (let k = 0; k < n; k++) {
+    const t = t0 + (k + 0.5) * h, rate = E.map((e) => (e.zero ? 0 : e.Q(t) / Math.max(e.V(t), 1e-6)));
+    for (let i = 0; i < NP; i++) { let s = ps[i] + rate[pe[i]] * h; let g = 0; while (s >= 1 && g++ < 4) { const nx = nextStorage(pe[i]); s = (s - 1) * (rate[nx] / Math.max(rate[pe[i]], 1e-9)); pe[i] = nx; } ps[i] = s >= 1 ? 0.9999 : s; }
+  }
+}
+function drawBlood(t) {
+  const sp = E.map((e) => e.spread(t));
+  for (let i = 0; i < NP; i++) { const e = E[pe[i]], p = e.path(ps[i]), r = sp[pe[i]]; pPos[3 * i] = p.x + poff[3 * i] * r; pPos[3 * i + 1] = p.y + poff[3 * i + 1] * r; pPos[3 * i + 2] = p.z + poff[3 * i + 2] * r; const c = po2Col(e.po2(ps[i], t)); pCol[3 * i] = c[0]; pCol[3 * i + 1] = c[1]; pCol[3 * i + 2] = c[2]; }
+  pGeo.attributes.position.needsUpdate = true; pGeo.attributes.color.needsUpdate = true;
+}
+// ---------------------------------------------------------------- air (schematic speed; direction and timing from dV_alv/dt)
+const NA = 420, ae = new Int32Array(NA), as = new Float32Array(NA), aoff = new Float32Array(NA * 3);
+const airPath = copies.map((q) => { const d = ducts[copies.indexOf(q)].curve, b = bronchi[q.j].curve; return (s) => (s < 0.34 ? trachea.curve.getPointAt(s / 0.34) : s < 0.62 ? b.getPointAt((s - 0.34) / 0.28) : s < 0.86 ? d.getPointAt((s - 0.62) / 0.24) : q.pos.clone().lerp(d.getPointAt(1), 1 - (s - 0.86) / 0.14 * 0.5)); });
+for (let i = 0; i < NA; i++) { let u = Math.random() * J, k = 0; for (; k < copies.length; k++) if ((u -= copies[k].u.nu) <= 0) break; ae[i] = Math.min(k, copies.length - 1); as[i] = Math.random(); aoff.set([Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5], 3 * i); }
+const aGeo = new THREE.BufferGeometry(), aPos = new Float32Array(NA * 3); aGeo.setAttribute('position', new THREE.BufferAttribute(aPos, 3));
+const air = new THREE.Points(aGeo, new THREE.PointsMaterial({ size: 0.55, map: dot, color: 0x7fa7c9, transparent: true, opacity: 0.85, depthWrite: false })); air.frustumCulled = false; scene.add(air);
+function moveAir(t, dt) { const q = samp(B.dVdt_L_s, t) / 0.6; for (let i = 0; i < NA; i++) { let s = as[i] + q * dt; if (s > 1) s = 0.86 + Math.random() * 0.14; if (s < 0) s = Math.random() * 0.06; as[i] = s; const p = airPath[ae[i]](s); aPos[3 * i] = p.x + aoff[3 * i] * 0.9; aPos[3 * i + 1] = p.y + aoff[3 * i + 1] * 0.9; aPos[3 * i + 2] = p.z + aoff[3 * i + 2] * 0.9; } aGeo.attributes.position.needsUpdate = true; }
+
+// ---------------------------------------------------------------- per-frame geometry
+let mode = 'po2';
+const tmpC = new THREE.Color();
+function paintChain(q, pa, pv) {
+  const col = q.chain.mesh.geometry.attributes.color, ring = 9, segs = col.count / ring;
+  const vc = mode === 'vq' ? vqCol(q.u.vq_rel) : null;
+  for (let i=0; i<segs; i++) { const c = vc || po2Col(pa + (pv-pa)*i/(segs-1));
+    for(let j=0; j<ring; j++) col.setXYZ(i*ring+j,c[0],c[1],c[2]); }
+  col.needsUpdate = true;
+}
+function updateScene(t) {
+  const paO2=sAP(t), pvO2=sVP(t);
+  for (const q of copies) { q.ball.position.copy(q.pos); q.ball.scale.setScalar(rOf(copyVol(t, q.c))); if (mode === 'vq') q.ball.material.color.setRGB(...vqCol(q.u.vq_rel)); else q.ball.material.color.set(0xe3cfc4); paintChain(q, paO2, pvO2); }
+  const set = (k, v, p) => { ch[k].scale.setScalar(rOf(v)); ch[k].material.color.setRGB(...po2Col(p)); };
+  set('RA', samp(B.V_RA, t), sRA(t)); set('RV', samp(B.V_RV, t), sAP(t)); set('LA', VLA, sVP(t)); set('LV', samp(B.V_LV, t), sVP(t));
+  ch.LA.material.opacity = 0.55;
+  const f = thorV(t) / thorMean, ppl = samp(B.ppl_cmH2O, t); shell.scale.set(34, 25 * f, 17); shell.position.y = 6 - 25 * (f - 1);
+  const u = (ppl + 9) / 6; shell.material.color.setRGB(0.83 - 0.25 * (1 - u), 0.8 - 0.1 * (1 - u), 0.78 + 0.12 * (1 - u));
+  for (const b of beds) b.m.material.color.setRGB(...po2Col((sAr(t) + sRA(t)) / 2).map((v) => 0.55 + 0.45 * v));
+}
+
+// ---------------------------------------------------------------- labels
+const tags = [];
+function tag(html, at, cls = '') { const el = document.createElement('div'); el.className = 'tag ' + cls; el.innerHTML = html; $('#labels').appendChild(el); tags.push({ el, at }); return el; }
+const pct = (v) => (v * 100).toFixed(v < 0.01 ? 2 : 1) + '%';
+for (let j = 0; j < J; j++) tag(`Region ${j + 1}<small>Weibel subtree · ${K} copies</small>`, () => RC[j].clone().add(V3(SIDE[j] * (RING + 2), RING + 7, 0)), j ? '' : 'l');
+for (const q of copies) tag(`V/Q ×${q.u.vq_rel.toFixed(2)} · Q ${pct(q.u.pi)}`, () => q.pos.clone().addScaledVector(q.dir, rOf(copyVol(tc, q.c)) + 0.5), 's vq' + (q.j ? '' : ' l'));
+tag('airway<small>upper airway · LAM-ALL airways</small>', () => V3(0.8, 33, -1));
+tag('RA', () => HC.RA.clone().add(V3(-rOf(samp(B.V_RA, tc)) - 0.3, 1.5, 0)), 'l'); tag('RV', () => HC.RV.clone().add(V3(-rOf(samp(B.V_RV, tc)) - 0.3, 0.6, 0)), 'l');
+tag('LA', () => HC.LA.clone().add(V3(rOf(VLA) + 0.3, 1.6, 0))); tag('LV<small>0D elastance</small>', () => HC.LV.clone().add(V3(rOf(samp(B.V_LV, tc)) + 0.3, -1, 0)));
+tag(`shunt ${pct(D.shunt)}`, () => V3(2.3, -1.8, 3.6), 's');
+tag('chest wall · pleural space<small>one 0D compliance</small>', () => V3(-36, -15, 0), 'l');
+tag('aorta', () => V3(1.6, 3.2, 6)); tag('vena cava', () => V3(-4.2, -19.5, -3.5), 'l');
+beds.forEach((b, i) => tag(`${b.o.name}<small>${pct(b.o.share)}${b.o.returns ? '' : ' → liver'}</small>`, () => b.pos.clone().add(V3(-1.5, -b.R - (i % 2 ? 4.2 : 1.4), 0)), 's'));
+const vproj = new THREE.Vector3();
+function updateLabels() { const W = window.innerWidth, Hh = window.innerHeight; for (const g of tags) { vproj.copy(g.at()).project(camera); const vis = vproj.z < 1; g.el.style.opacity = vis ? '1' : '0'; g.el.style.transform = `translate(${((vproj.x + 1) / 2) * W}px, ${((1 - vproj.y) / 2) * Hh}px) translate(${g.el.classList.contains('l') ? '-100%' : '0'}, -50%)`; } }
+
+// ---------------------------------------------------------------- provenance
+const short = (s) => String(s).slice(0, 10);
+function renderDetails() {
+  const ck = PV.checks, fmt = (v) => (Array.isArray(v) ? v.map((x) => +(+x).toFixed(4)).join(' / ') : +(+v).toFixed(5));
+  $('#details').innerHTML =
+    `<b>Standing</b> (qualification report, completion table): Q1 numerically qualified <span class="ok">${PV.verdicts['1']}</span> · Q2 resting physiology independently supported <span class="warn">${PV.verdicts['2']}</span> · Q3 native 3D heart connected <span class="warn">${PV.verdicts['3']}</span> · Q5 calibration campaign justified <span class="warn">${PV.verdicts['5']}</span>. RESEARCH_ONLY; ${esc(PV.commit_ref)} is not merged.<br>` +
+    `<b>Recorded run output</b> (${esc(PV.run)}, ${esc(PV.vq_label)}, h ${PV.h * 1000} ms, dt_c ${PV.dt_c * 1000} ms; final breath ${PV.breath_window[0]}–${PV.breath_window[1]} s, which repeats the previous breath to 2e-7 L): alveolar gas volume, pleural pressure, thoracic blood volume change, LV/RV/RA volumes, aortic, pulmonary-arterial and systemic-venous pressures, aortic-valve, pulmonary-arterial and venous-return flow (50 ms samples); aortic, pulmonary-venous, pulmonary-arterial and right-atrial PO₂/PCO₂/pH, Pmus, commanded VE and brain-compartment PCO₂ (0.5 s steps); beat and breath records. Each copy's perfusion share π, acinus share β and tidal share ν are the run's declared V/Q input.<br>` +
+    `<b>Derived:</b> each copy's V/Q relative to the Gauss–Hermite centre (from ν/π; ln V/Q = σxₘ with σ = Wagner's 0.614); organ arterial-flow shares and capillary volumes by executing the pinned <code>systemic_store.build_params</code> at the run's mean flow.<br>` +
+    `<b>Schematic, not model output:</b> all positions and shapes — the copies are functional classes of acini with no anatomy, ordered here by V/Q; each sphere holds β × ½ of the recorded alveolar gas volume (the run does not record per-copy or per-region gas volume, and the region area weight is not in the record, so ½ is drawn); capillary chains hold 75 mL × ½ × β. Per-copy end-capillary and organ-specific venous tensions are not in the record: every chain shades from the recorded mixed-venous to the recorded mixed pulmonary-venous value, and organ beds from aortic to right-atrial. The LA is not in the sample record and is drawn at V<sub>chambers,ref</sub> − ⟨V<sub>LV</sub>+V<sub>RV</sub>+V<sub>RA</sub>⟩. The chest wall is one 0D compliance; the shell's height tracks recorded thoracic gas + blood volume. Air-particle speed is schematic (direction and timing are dV<sub>alv</sub>/dt). Blood particles use the recorded mean systemic flow and branch shares divided by reference/mean storage volumes. Zero-storage connectors are skipped by the particles (the paths remain drawn). This is a cycle-mean transit illustration, not a valve-flow or instantaneous mass-balance reconstruction. Pulmonary capillary storage is allocated by β; chamber geometry still follows the recorded volume samples.<br>` +
+    `<table>${ck.map((c) => `<tr><td>${c.pass ? '<span class="ok">✓</span>' : '✗'}</td><td>${esc(c.check)}</td><td class="n">${fmt(c.expected)}</td><td class="n">${fmt(c.got)}</td></tr>`).join('')}</table>` +
+    `<div style="margin-top:6px;opacity:.75">expected (summary / record) · got (this page's data) · museengen@${short(PV.read_at_commit)}</div>`;
+}
+function setProv() {
+  const ck = PV.checks, ok = ck.filter((c) => c.pass).length;
+  $('#prov').innerHTML =
+    `<b>Model:</b> RESP native lung (2 regions × ${K} V/Q copies, ${D.N_seg}-segment capillary chains) on the CV3D 0D circulation with 11 organ beds, closed chemoreflex loop.<br>` +
+    `<b>Run:</b> ${esc(PV.run)}, final breath ${PV.breath_window[0]}–${PV.breath_window[1]} s, 12/min, 60 bpm. Blood motion: cycle-mean illustration. Numerically qualified; resting physiology <span class="warn">not independently supported</span>; RESEARCH_ONLY. ` +
+    `<span class="ok">${ok}/${ck.length} checks pass</span> · <a id="detailsLink">details</a>`;
+  $('#detailsLink').onclick = () => { const d = $('#details'); const on = d.style.display !== 'block'; if (on) renderDetails(); d.style.display = on ? 'block' : 'none'; };
+}
+function setLegend() {
+  if (mode === 'po2') { const g = Array.from({ length: 9 }, (_, i) => `rgb(${po2Col(PO2_LO + (i / 8) * (PO2_HI - PO2_LO)).map((v) => Math.round(v * 255)).join(',')})`).join(','); $('#legend').innerHTML = `Blood PO₂ (mmHg, endpoint-based colour)<div class="bar" style="background:linear-gradient(90deg,${g})"></div><div class="ticks"><span>25</span><span>45</span><span>65</span><span>85</span><span>105</span></div>`; }
+  else { const g = Array.from({ length: 9 }, (_, i) => `rgb(${vqCol(Math.exp(((i / 8) * 2 - 1) * Math.log(8))).map((v) => Math.round(v * 255)).join(',')})`).join(','); $('#legend').innerHTML = `Copy V/Q ÷ centre (log scale)<div class="bar" style="background:linear-gradient(90deg,${g})"></div><div class="ticks"><span>⅛</span><span>½</span><span>1</span><span>2</span><span>8</span></div>`; }
+}
+function setMode(m) { mode = m; for (const b of $('#modeSeg').children) b.classList.toggle('on', b.dataset.m === m); setLegend(); }
+function updateReadout(t) {
+  const st = stepAt(t), dv = samp(B.dVdt_L_s, t), f = (v, d = 1) => v.toFixed(d);
+  $('#phaseName').textContent = dv > 0.02 ? 'Inspiration' : dv < -0.02 ? 'Expiration' : 'End-' + (samp(B.V_alv_L, t) > mean(B.V_alv_L) ? 'inspiration' : 'expiration');
+  const bt = D.beats.find((b) => t >= b.t0 && t < b.t1) || D.beats[D.beats.length - 1];
+  $('#readMeta').textContent = [
+    `t ${f(t, 2)} / 5.00 s · breath ${PV.breath_window[0]}–${PV.breath_window[1]} s`,
+    `alveolar gas ${f(samp(B.V_alv_L, t), 3)} L · flow ${f(dv, 2)} L/s`,
+    `pleural ${f(samp(B.ppl_cmH2O, t), 2)} cmH₂O · Pmus ${f(st.Pmus, 2)} (step)`,
+    `aortic PO₂ ${f(st.AR_SYS[0])} · PCO₂ ${f(st.AR_SYS[1])} · pH ${f(st.AR_SYS[2], 3)}`,
+    `pulm. venous PO₂ ${f(st.VEN_PUL[0])} · mixed venous ${f(st.AR_PUL[0])}`,
+    `brain PCO₂ ${f(st.P_brain_CO2)} · VE cmd ${f(st.VE_cmd, 2)} L/min`,
+    `p aortic ${f(samp(B.p_AR_SYS, t), 0)} · PA ${f(samp(B.p_AR_PUL, t), 0)} mmHg · SV ${f(bt.SV_LV)} mL`,
+    `breath VT ${f(D.record.VT_L * 1000, 0)} mL · VO₂ ${f(D.record.VO2_mL_min, 0)} mL/min`,
+  ].join('\n');
+}
+
+// ---------------------------------------------------------------- chart
+const chart = $('#chart'), cx2 = chart.getContext('2d');
+const lin = (a, lo, hi) => ({ data: Array.from({ length: 400 }, (_, i) => samp(a, (i / 399) * T)), lo, hi });
+const rng = (a, p) => { const mn = Math.min(...a), mx = Math.max(...a), d = (mx - mn) * p; return [mn - d, mx + d]; };
+const curves = {
+  series: [
+    { lane: 0, name: 'alveolar gas L', color: '#2e86c1', w: 1.8, ...lin(B.V_alv_L, ...rng(B.V_alv_L, 0.1)) },
+    { lane: 0, name: 'pleural cmH₂O', color: '#6f6a64', dash: [5, 3], ...lin(B.ppl_cmH2O, ...rng(B.ppl_cmH2O, 0.1)) },
+    { lane: 0, name: 'thoracic blood Δ', color: '#b8443a', ...lin(B.dVb_L, ...rng(B.dVb_L, 0.1)) },
+    { lane: 1, name: 'p aortic', color: '#c0392b', w: 1.6, ...lin(B.p_AR_SYS, 0, 110) },
+    { lane: 1, name: 'p pulm. art.', color: '#6a4b8c', ...lin(B.p_AR_PUL, 0, 110) },
+    { lane: 1, name: 'p syst. venous', color: '#5aa0d8', dash: [4, 3], ...lin(B.p_VEN_SYS, 0, 110) },
+  ],
+  laneLabel: ['own ranges', 'mmHg 0–110'], bands: [],
+  marks: D.beats.map((b) => ({ a: b.t0 / T, z: b.t0 / T + 0.006 })),
+};
+{ let on = null; for (let i = 0; i <= 400; i++) { const t = (i / 400) * T, ins = samp(B.dVdt_L_s, t) > 0; if (on === null) on = { ins, a: 0 }; if (ins !== on.ins || i === 400) { curves.bands.push({ a: on.a / T, z: t / T, n: on.ins ? 'inspiration' : 'expiration' }); on = { ins, a: t }; } } }
+function drawChart(ph) {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2), W = chart.clientWidth, Hh = chart.clientHeight;
+  if (chart.width !== Math.round(W * dpr) || chart.height !== Math.round(Hh * dpr)) { chart.width = Math.round(W * dpr); chart.height = Math.round(Hh * dpr); }
+  const c = cx2, dark = document.body.classList.contains('dark');
+  c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, Hh);
+  const left = 128, right = W - 8, top = 28, mid = top + (Hh - top) * 0.53, bot = Hh - 12, lanes = [[top + 4, mid - 6], [mid + 4, bot]], X = (u) => left + u * (right - left);
+  c.font = '10px "IBM Plex Mono", monospace'; c.textBaseline = 'middle';
+  curves.bands.forEach((b, i) => { c.fillStyle = dark ? (i % 2 ? 'rgba(255,255,255,.025)' : 'rgba(255,255,255,.055)') : (i % 2 ? 'rgba(0,0,0,.022)' : 'rgba(0,0,0,.05)'); c.fillRect(X(b.a), top - 14, X(b.z) - X(b.a), bot - top + 14); c.fillStyle = dark ? '#7d766f' : '#8a847d'; if (X(b.z) - X(b.a) > 70) c.fillText(b.n, X(b.a) + 4, top - 7); });
+  for (const mk of curves.marks) { c.fillStyle = dark ? 'rgba(253,231,37,.55)' : 'rgba(192,57,43,.55)'; c.fillRect(X(mk.a), top - 2, Math.max(2, X(mk.z) - X(mk.a)), 3); }
+  const legend = (lane, y) => { let yy = y; const st = Math.min(10.5, (lanes[lane][1] - lanes[lane][0] + 6) / (curves.series.filter((s) => s.lane === lane).length + 1)); c.font = Math.min(10, st).toFixed(1) + 'px "IBM Plex Mono", monospace'; for (const s of curves.series.filter((s) => s.lane === lane)) { c.fillStyle = s.color; c.fillRect(6, yy - 1, 9, 2); c.fillStyle = dark ? '#9a938c' : '#6f6a64'; c.fillText(s.name, 19, yy); yy += st; } c.fillStyle = dark ? '#5d5853' : '#a29c95'; c.fillText(curves.laneLabel[lane], 19, yy + 1); c.font = '10px "IBM Plex Mono", monospace'; };
+  legend(0, lanes[0][0] + 4); legend(1, lanes[1][0] + 4);
+  for (const s of curves.series) { const [y0, y1] = lanes[s.lane], Y = (v) => y1 - ((v - s.lo) / (s.hi - s.lo)) * (y1 - y0); c.beginPath(); s.data.forEach((v, i) => { const x = X(i / (s.data.length - 1)), y = Y(v); i ? c.lineTo(x, y) : c.moveTo(x, y); }); c.strokeStyle = s.color; c.lineWidth = s.w || 1.2; c.setLineDash(s.dash || []); c.stroke(); c.setLineDash([]); }
+  const px = X(ph); c.strokeStyle = dark ? 'rgba(255,255,255,.75)' : 'rgba(0,0,0,.65)'; c.lineWidth = 1; c.beginPath(); c.moveTo(px, top - 14); c.lineTo(px, bot); c.stroke();
+  for (const s of curves.series) { const [y0, y1] = lanes[s.lane], v = s.data[Math.round(ph * (s.data.length - 1))]; c.fillStyle = s.color; c.beginPath(); c.arc(px, y1 - ((v - s.lo) / (s.hi - s.lo)) * (y1 - y0), 2.5, 0, Math.PI * 2); c.fill(); }
+}
+
+// ---------------------------------------------------------------- UI + loop
+let playing = true, speed = 1, tc = 0;
+$('#play').onclick = () => { playing = !playing; $('#play').textContent = playing ? 'Pause' : 'Play'; };
+$('#resetView').onclick = () => homeView();
+$('#speedSeg').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; speed = +b.dataset.s; for (const x of $('#speedSeg').children) x.classList.toggle('on', x === b); };
+$('#modeSeg').onclick = (e) => { const b = e.target.closest('button'); if (b) setMode(b.dataset.m); };
+$('#bloodOn').onchange = (e) => { blood.visible = e.target.checked; };
+$('#airOn').onchange = (e) => { air.visible = e.target.checked; };
+$('#wallOn').onchange = (e) => { shell.visible = e.target.checked; regionHull.forEach((m) => (m.visible = e.target.checked)); };
+$('#labelsOn').onchange = (e) => { $('#labels').style.display = e.target.checked ? '' : 'none'; };
+$('#rotateOn').onchange = (e) => { controls.autoRotate = e.target.checked; };
+$('#darkOn').onchange = (e) => { document.body.classList.toggle('dark', e.target.checked); };
+$('#panelToggle').onclick = () => { const p = $('#panel'); p.classList.toggle('closed'); $('#panelToggle').textContent = p.classList.contains('closed') ? 'Show' : 'Hide'; };
+if (window.innerWidth < 760) { $('#panel').classList.add('closed'); $('#panelToggle').textContent = 'Show'; }
+function resize() { const W = window.innerWidth, Hh = window.innerHeight; renderer.setSize(W, Hh, false); camera.aspect = W / Hh; camera.fov = W / Hh < 0.8 ? 56 : 30; camera.updateProjectionMatrix(); }
+window.addEventListener('resize', resize);
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(0.05, Math.max(0, (now - last) / 1000)); last = now;
+  const tPrev = tc; if (playing) { tc = wrap(tc + dt * speed); advect(tPrev, dt * speed); moveAir(tc, dt * speed); }
+  updateScene(tc); if (blood.visible) drawBlood(tc);
+  controls.update(); renderer.render(scene, camera); $('#loading').style.display = 'none';
+  drawChart(tc / T); updateLabels(); updateReadout(tc);
+  requestAnimationFrame(frame);
+}
+window.__setPhase = (ph, az, r, el) => { playing = false; tc = ph * T; if (az !== undefined && az !== null) { controls.autoRotate = false; homeView(az, el ?? HOME.el, r || HOME.r); } };
+window.__setMode = (m) => setMode(m);
+window.__advect = (seconds) => { let t0 = tc; const n = Math.ceil(seconds / 0.05); for (let i = 0; i < n; i++) { advect(t0, 0.05); moveAir(t0, 0.05); t0 = wrap(t0 + 0.05); } tc = t0; };
+window.__stats = () => { const cnt = {}; for (let i = 0; i < NP; i++) { const n = E[pe[i]].name; cnt[n] = (cnt[n] || 0) + 1; } return { NP, edges: E.length, cnt, VLA }; };
+setProv(); setLegend(); resize(); homeView(); moveAir(tc, 0);
+// Hide the loading message only after the first successful render.
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
