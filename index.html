@@ -490,6 +490,65 @@
   .lab-link { display:inline-block; padding:0.6rem 1rem; background:var(--accent); color:var(--paper); border:1px solid var(--accent); border-radius:4px; text-decoration:none; font-family:'DM Sans',sans-serif; font-weight:600; font-size:0.9rem; }
   .lab-link:hover { text-decoration:underline; text-underline-offset:3px; }
   .lab-link:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+
+  /* Organ-model evidence contains prose, not short numerical readings. */
+  #results { max-width: var(--max-w-wide); }
+  #results > h2, #results > h3, #results > p {
+    max-width: calc(var(--max-w) - 4rem); margin-inline: auto;
+  }
+  .evidence-wrap { margin: 1.5rem 0; min-width: 0; }
+  .evidence-table { table-layout: fixed; width: 100%; margin: 0; }
+  .evidence-table .evidence-model { width: 19%; }
+  .evidence-table .evidence-focus { width: 42%; }
+  .evidence-table .evidence-limits { width: 39%; }
+  .evidence-table th, .evidence-table td {
+    white-space: normal; overflow-wrap: break-word;
+    text-align: left; vertical-align: top;
+    padding: .85rem .8rem;
+  }
+  .evidence-table thead th {
+    font-family: 'DM Sans', sans-serif; font-size: .78rem;
+    font-weight: 600; text-transform: none; letter-spacing: .01em;
+    background: var(--paper-warm);
+  }
+  .evidence-table tbody th {
+    font-family: 'DM Sans', sans-serif; font-size: .88rem;
+    font-weight: 600; text-transform: none; letter-spacing: 0;
+    color: var(--accent); border-bottom: 1px solid var(--rule);
+  }
+  .evidence-table tbody td,
+  .evidence-table tbody td:nth-child(2) {
+    font-family: inherit; font-size: .9rem; color: var(--ink);
+    line-height: 1.6; white-space: normal;
+  }
+  .evidence-table .evidence-label { display: none; }
+  @media (max-width: 760px) {
+    #results > h2, #results > h3, #results > p { max-width: none; }
+    .evidence-table, .evidence-table tbody { display: block; width: 100%; }
+    .evidence-table colgroup { display: none; }
+    .evidence-table thead {
+      position: absolute; width: 1px; height: 1px; padding: 0;
+      margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+    }
+    .evidence-table tbody tr {
+      display: block; margin: 0 0 1rem; padding: 1rem;
+      background: var(--paper-warm); border: 1px solid var(--rule);
+    }
+    .evidence-table tbody th,
+    .evidence-table tbody td,
+    .evidence-table tbody td:nth-child(2) {
+      display: block; width: 100%; padding: 0; border: 0;
+      white-space: normal;
+    }
+    .evidence-table tbody th { font-size: 1rem; padding-bottom: .6rem; }
+    .evidence-table tbody td + td {
+      margin-top: .8rem; padding-top: .75rem; border-top: 1px solid var(--rule);
+    }
+    .evidence-table .evidence-label {
+      display: block; font-family: 'DM Sans', sans-serif;
+      font-size: .73rem; font-weight: 600; color: var(--muted); margin-bottom: .3rem;
+    }
+  }
 </style>
 </head>
 <body>
@@ -634,37 +693,38 @@
     Their numerical checks and physiological qualification are distinct: a reproducible numerical
     solution is necessary, but is not proof that the model accurately represents human physiology.
   </p>
-  <div class="table-wrap"><table class="layer-table">
-    <thead>
-      <tr>
-        <th>Model</th>
-        <th>Research focus and demonstrated output</th>
-        <th>Limits of current evidence</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td>CV-3D &middot; Heart</td>
-        <td>Cardiac electrical activation, contraction, valves and circulation. The displayed beat includes recorded pressure, volume and flow waveforms.</td>
-        <td>Comparison with a literature reference beat; displayed wall motion is reconstructed. Not a clinically validated heart model.</td>
-      </tr>
-      <tr>
-        <td>RESP &middot; Lungs</td>
-        <td>Breathing mechanics, ventilation&ndash;perfusion, gas transport and respiratory feedback coupled to circulation.</td>
-        <td>The displayed resting configuration is numerically qualified; independent physiological qualification remains incomplete.</td>
-      </tr>
-      <tr>
-        <td>RENAL &middot; Kidneys</td>
-        <td>Glomerular filtration, tubular transport, renal regulation and water reabsorption. The displayed high-vasopressin steady state produces urine at approximately 363&nbsp;mOsm/kg.</td>
-        <td>Below the 800&ndash;1200&nbsp;mOsm/kg concentration target. The low-vasopressin case has not converged in the displayed study.</td>
-      </tr>
-      <tr>
-        <td>CEREB &middot; Brain</td>
-        <td>Cerebral circulation, vascular regulation and oxygen delivery during five modeled physiological challenges.</td>
-        <td>Coupled research simulations are available; physiological qualification remains incomplete.</td>
-      </tr>
-    </tbody>
-  </table></div>
+  <div class="evidence-wrap">
+    <table class="layer-table evidence-table" role="table" aria-label="Current organ-model evidence">
+      <colgroup><col class="evidence-model"><col class="evidence-focus"><col class="evidence-limits"></colgroup>
+      <thead role="rowgroup"><tr role="row">
+        <th scope="col" role="columnheader">Model</th>
+        <th scope="col" role="columnheader">Research focus and demonstrated output</th>
+        <th scope="col" role="columnheader">Limits of current evidence</th>
+      </tr></thead>
+      <tbody role="rowgroup">
+        <tr role="row">
+          <th scope="row" role="rowheader">CV-3D &middot; Heart</th>
+          <td role="cell"><span class="evidence-label" aria-hidden="true">Research focus and demonstrated output</span>Cardiac electrical activation, contraction, valves and circulation. The displayed beat includes recorded pressure, volume and flow waveforms.</td>
+          <td role="cell"><span class="evidence-label" aria-hidden="true">Limits of current evidence</span>Comparison with a literature reference beat; displayed wall motion is reconstructed. Not a clinically validated heart model.</td>
+        </tr>
+        <tr role="row">
+          <th scope="row" role="rowheader">RESP &middot; Lungs</th>
+          <td role="cell"><span class="evidence-label" aria-hidden="true">Research focus and demonstrated output</span>Breathing mechanics, ventilation&ndash;perfusion, gas transport and respiratory feedback coupled to circulation.</td>
+          <td role="cell"><span class="evidence-label" aria-hidden="true">Limits of current evidence</span>The displayed resting configuration is numerically qualified; independent physiological qualification remains incomplete.</td>
+        </tr>
+        <tr role="row">
+          <th scope="row" role="rowheader">RENAL &middot; Kidneys</th>
+          <td role="cell"><span class="evidence-label" aria-hidden="true">Research focus and demonstrated output</span>Glomerular filtration, tubular transport, renal regulation and water reabsorption. The displayed high-vasopressin steady state produces urine at approximately 363&nbsp;mOsm/kg.</td>
+          <td role="cell"><span class="evidence-label" aria-hidden="true">Limits of current evidence</span>Below the 800&ndash;1200&nbsp;mOsm/kg concentration target. The low-vasopressin case has not converged in the displayed study.</td>
+        </tr>
+        <tr role="row">
+          <th scope="row" role="rowheader">CEREB &middot; Brain</th>
+          <td role="cell"><span class="evidence-label" aria-hidden="true">Research focus and demonstrated output</span>Cerebral circulation, vascular regulation and oxygen delivery during five modeled physiological challenges.</td>
+          <td role="cell"><span class="evidence-label" aria-hidden="true">Limits of current evidence</span>Coupled research simulations are available; physiological qualification remains incomplete.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
 
   <h3>From organ models to whole-body physiology</h3>
   <p>
