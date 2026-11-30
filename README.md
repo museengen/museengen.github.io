@@ -17,6 +17,8 @@ A single-page academic-style overview of the MuseEnGen project, including:
 
 - Human Body Model Lab (`labs/human-body-model/index.html`): standalone educational simulator with guided experiments and model behavior checks. It is separate from HBM 2.0 research and does not confer clinical validation. The reviewed source package and checks are retained separately; the deployed HTML is the tested build.
 
+- Interactive Sarcomere Explorer (`models/sarcomere-explorer.html`): a self-contained teaching page covering filament overlap, calcium regulation, the cross-bridge cycle, force–velocity and a reduced CircAdapt wall-law example. It is an illustrative educational model, not a recorded model run or a claim of CV-3D validation. The gallery thumbnail is `models/thumbs/sarcomere-explorer.svg`.
+
 ## Deployment
 
 When refreshing the generated model HTML, retain the website-only `.model-header-nav` / `.model-back` link and styles so visitors can return directly to `/#models`. The navigation does not change the embedded model data or scripts.

@@ -1,0 +1,1231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sarcomere Explorer | MuseEnGen</title>
+<meta name="description" content="Explore how a sarcomere generates force: sliding-filament geometry, calcium regulation, the ATP-powered cross-bridge cycle, force–velocity mechanics and a simplified cardiac wall model.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script>
+try { const selected = localStorage.getItem("museengen-theme"); if (selected === "light" || selected === "dark") document.documentElement.dataset.theme = selected; } catch (_) {}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap">
+<style>
+:root{
+  /* Layout: one 68ch reading column; instrument panels ("figures") run the full 1080px width. The hero opens straight onto the live, to-scale sarcomere. */
+  --bg:#F1F3F6;
+  --panel:#FFFFFF;
+  --fg:#161922;
+  --muted:#5A6071;
+  --line:#D6DAE2;
+  --actin:#BF2D5D;
+  --myosin:#3043AC;
+  --titin:#8A93A6;
+  --ca:#9C6B00;
+  --display:"Newsreader", Georgia, "Times New Roman", serif;
+  --body:"Instrument Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono:"IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0D1016; --panel:#141821; --fg:#E3E6ED; --muted:#99A1B3; --line:#262C38;
+    --actin:#FF6B9A; --myosin:#8E9CFF; --titin:#717B8F; --ca:#FFC23D; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0D1016; --panel:#141821; --fg:#E3E6ED; --muted:#99A1B3; --line:#262C38;
+  --actin:#FF6B9A; --myosin:#8E9CFF; --titin:#717B8F; --ca:#FFC23D; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1080px;margin:0 auto;padding-inline:20px;padding-block:44px 72px}
+.prose{max-width:68ch}
+p{margin:0 0 14px}
+a{color:var(--myosin);text-underline-offset:2px}
+.eyebrow,.figlabel{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(2.7rem,7.5vw,4.6rem);line-height:1;letter-spacing:-.015em;margin:0 0 18px;text-wrap:balance}
+h1 em{font-style:italic}
+h2{font-family:var(--display);font-weight:400;font-size:clamp(1.55rem,3.4vw,2.05rem);line-height:1.15;margin:0;text-wrap:balance}
+h3{font-size:1.02rem;font-weight:600;margin:26px 0 6px;letter-spacing:.005em;text-wrap:balance}
+.lede{font-size:1.14rem;max-width:62ch}
+.sub{color:var(--muted);font-size:.94rem;margin:0}
+.cap{color:var(--muted);font-size:13.5px;line-height:1.5;margin:10px 0 0;max-width:90ch}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;margin-block:26px 36px}
+.panel-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:6px 24px;margin-bottom:14px}
+section.text{margin-block:8px 8px}
+section.text h2{margin:40px 0 12px}
+
+/* Site navigation, teaching cues and accessible controls */
+.site-nav{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin:-16px 0 32px;font-family:var(--mono);font-size:12px}
+.site-nav a{color:var(--muted);text-decoration:none}
+.site-nav a:hover,.site-nav a:focus-visible{color:var(--fg);text-decoration:underline}
+.site-nav button{font:inherit;padding:6px 12px}
+.on-page{display:flex;flex-wrap:wrap;gap:8px 20px;margin:12px 0 4px;font-family:var(--mono);font-size:12px}
+.on-page a{color:var(--muted)}
+.learning-note{border-left:3px solid var(--myosin);padding:10px 16px;margin:24px 0;background:color-mix(in srgb,var(--myosin) 5%,var(--panel));font-size:14px;max-width:78ch}
+.learning-note p{margin:0 0 8px}.learning-note p:last-child{margin-bottom:0}
+.learning-note h3{margin:0 0 6px;font-size:14px}
+.learning-note ol{margin:5px 0;padding-left:20px}.learning-note li{margin:5px 0}
+.source-note{font-family:var(--mono);font-size:12px;color:var(--muted)}
+:focus-visible{outline-offset:3px}
+@media(max-width:520px){.site-nav{margin-top:-24px}.on-page{gap:6px 13px}}
+/* Fig. 1 */
+#sarc{display:block;width:100%;height:212px;touch-action:pan-y}
+.controls{display:grid;gap:14px;margin-top:14px}
+.ctrl-row{display:flex;flex-wrap:wrap;gap:14px 26px;align-items:flex-end}
+.field{display:grid;gap:6px;min-width:0}
+.field.grow{flex:1 1 240px}
+.field > label,.field > .lab{font-size:13px;color:var(--muted);display:flex;justify-content:space-between;gap:12px}
+output{font-family:var(--mono);font-variant-numeric:tabular-nums;color:var(--fg)}
+input[type=range]{width:100%;accent-color:var(--myosin);margin:0;height:22px}
+input[type=range].ca-range{accent-color:var(--ca)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;padding:2px;margin:0;gap:2px;min-width:0;position:relative}
+.seg legend{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label{padding:6px 12px;border-radius:6px;font-size:14px;cursor:pointer;color:var(--muted);user-select:none}
+.seg input:checked + label{background:color-mix(in srgb,var(--myosin) 16%,transparent);color:var(--fg)}
+.seg input:focus-visible + label{outline:2px solid var(--myosin);outline-offset:1px}
+.split{display:grid;grid-template-columns:minmax(0,16rem) minmax(0,1fr);gap:20px 30px;margin-top:20px;align-items:start}
+.split.rev{grid-template-columns:minmax(0,1fr) minmax(0,17rem)}
+@media (max-width:780px){.split,.split.rev{grid-template-columns:minmax(0,1fr)}}
+dl.ro{margin:0;display:grid;grid-template-columns:minmax(0,1fr) auto;font-size:14px}
+dl.ro > div{display:contents}
+dl.ro dt{color:var(--muted);padding:6px 12px 6px 0;border-bottom:1px solid var(--line)}
+dl.ro dd{margin:0;padding:6px 0;border-bottom:1px solid var(--line);font-family:var(--mono);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+dl.ro .key dd{font-weight:500}
+.status{font-size:14px;margin:12px 0 0}
+figure{margin:0;min-width:0}
+svg.plot{display:block;width:100%;height:auto;touch-action:pan-y;overflow:visible}
+#ltPlot{cursor:ew-resize}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:12.5px;color:var(--muted);margin-top:8px}
+.sw{display:inline-block;width:20px;height:0;vertical-align:middle;margin-right:6px}
+.sw.active{border-top:2.5px solid var(--myosin)}
+.sw.passive{border-top:2px dashed var(--titin)}
+.sw.total{border-top:1.5px solid var(--fg);opacity:.75}
+.sw.sat{border-top:2px dotted var(--myosin)}
+.sw.power{border-top:2.5px solid var(--ca)}
+.sw.lin{border-top:2px dashed var(--muted)}
+
+/* SVG plot parts */
+.ax text,.lbl{font-family:var(--mono);font-size:11px;fill:var(--muted)}
+.lbl.big{font-size:13px}
+.ax line{stroke:var(--muted);stroke-width:1}
+.ax text.pw{fill:var(--ca)}
+.gridl{stroke:var(--line);stroke-width:1}
+.refl{stroke:var(--muted);stroke-width:1;stroke-dasharray:3 4}
+.bpl{stroke:var(--line);stroke-width:1;stroke-dasharray:2 3}
+.c-active{fill:none;stroke:var(--myosin);stroke-width:2.5;stroke-linejoin:round}
+.c-active.off{opacity:.4;stroke-dasharray:4 4}
+.c-passive{fill:none;stroke:var(--titin);stroke-width:2;stroke-dasharray:6 4}
+.c-total{fill:none;stroke:var(--fg);stroke-width:1.25;opacity:.75}
+.c-sat{fill:none;stroke:var(--myosin);stroke-width:1.75;stroke-dasharray:1.5 3.5;opacity:.65}
+.c-power{fill:none;stroke:var(--ca);stroke-width:2.25}
+.c-lin{fill:none;stroke:var(--muted);stroke-width:1.75;stroke-dasharray:6 4}
+.c-linp{fill:none;stroke:var(--muted);stroke-width:1.5;stroke-dasharray:1.5 3.5}
+.bandrect{fill:color-mix(in srgb,var(--ca) 14%,transparent)}
+.mk-line{stroke:var(--fg);stroke-width:1;opacity:.35}
+.dot-a{fill:var(--myosin);stroke:var(--panel);stroke-width:2}
+.dot-p{fill:var(--titin);stroke:var(--panel);stroke-width:2}
+.dot-t{fill:var(--fg);stroke:var(--panel);stroke-width:2}
+.dot-pw{fill:var(--ca);stroke:var(--panel);stroke-width:2}
+
+/* Fig. 2 */
+.xb-grid{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:18px 26px;align-items:center}
+.xb-grid > .key{grid-column:1 / -1;margin-top:4px}
+@media (max-width:780px){.xb-grid{grid-template-columns:minmax(0,1fr)} #xbMol{order:1} .xb-grid > .key{order:2} #xbRing{order:3}}
+#xbMol,#xbRing{display:block;width:100%;height:auto}
+#xbRing{max-width:340px;margin-inline:auto}
+.xb-bead{fill:var(--actin);stroke:var(--panel);stroke-width:1.5}
+.xb-bead.b2{fill:color-mix(in srgb,var(--actin) 72%,var(--panel))}
+.tm{transition:transform .45s ease}
+.tm path{fill:none;stroke:var(--fg);stroke-width:3.5;opacity:.55;stroke-linecap:round}
+.xb-tn{fill:var(--muted);stroke:var(--panel);stroke-width:1.5;transition:fill .3s}
+.xb-tn.ca{fill:var(--ca)}
+.xb-thick{fill:var(--myosin);opacity:.9}
+.xb-ghost{fill:var(--myosin);opacity:.2}
+.xb-s2{stroke:var(--myosin);stroke-width:4;fill:none;stroke-linecap:round;opacity:.8}
+.xb-lever{stroke:var(--myosin);stroke-width:6;stroke-linecap:round}
+.xb-motor{fill:var(--myosin)}
+.xb-pocket{fill:var(--ca);stroke:var(--panel);stroke-width:1.5;transition:opacity .2s}
+.xb-part circle{fill:var(--ca)}
+.xb-part text{font-family:var(--mono);font-size:12px;fill:var(--fg)}
+.ring-arc{fill:none;stroke:var(--line);stroke-width:1.5}
+.ring-arrow{fill:var(--muted)}
+.tr-lbl{font-family:var(--mono);font-size:10px;fill:var(--muted)}
+.ring-mid{font-family:var(--display);font-style:italic;font-size:15px;fill:var(--muted)}
+.pill{cursor:pointer;outline:none}
+.pill rect{fill:var(--panel);stroke:var(--line);stroke-width:1.25;transition:fill .25s,stroke .25s}
+.pill text{font-family:var(--mono);font-size:11px;fill:var(--fg)}
+.pill.on rect{fill:color-mix(in srgb,var(--myosin) 18%,var(--panel));stroke:var(--myosin)}
+.pill:focus-visible rect{stroke:var(--myosin);stroke-width:2.5}
+.btns{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center;margin-top:14px}
+button{font:inherit;font-size:14px;padding:7px 15px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--fg);cursor:pointer}
+button.primary{background:var(--myosin);border-color:var(--myosin);color:var(--panel)}
+button:focus-visible{outline:2px solid var(--myosin);outline-offset:2px}
+.toggle{display:inline-flex;align-items:center;gap:8px;font-size:14px;cursor:pointer}
+.toggle input{accent-color:var(--ca);width:16px;height:16px;margin:0}
+.xb-desc{margin-top:16px;max-width:72ch;min-height:9.5em}
+.xb-desc h3{margin:0 0 6px}
+.chem{font-family:var(--mono);font-size:12.5px;color:var(--muted);margin:0 0 2px}
+.note{font-size:14px;color:var(--muted)}
+
+/* Fig. 4 + model */
+.eqs{display:grid;gap:12px;margin:16px 0 10px;padding:16px 18px;background:var(--panel);border:1px solid var(--line);border-radius:12px;font-family:var(--display);font-size:1.12rem;overflow-x:auto}
+.eq{white-space:nowrap}
+.eq var{font-style:italic}
+.eq sub{font-size:.7em}
+.tablewrap{overflow-x:auto;margin-top:8px}
+table.k{border-collapse:collapse;font-size:14px;min-width:30rem;width:100%}
+table.k th,table.k td{padding:7px 14px 7px 0;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.k th{font-weight:600;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+table.k td.v{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+table.k td.s{font-family:var(--display);font-style:italic;white-space:nowrap;font-size:1.05em}
+.sym{font-family:var(--display);font-style:italic}
+
+dl.parts{display:grid;grid-template-columns:minmax(0,9rem) minmax(0,1fr);gap:0 22px;margin:0;max-width:80ch}
+dl.parts dt{font-weight:600;padding:11px 0;border-top:1px solid var(--line)}
+dl.parts dd{margin:0;padding:11px 0;border-top:1px solid var(--line)}
+@media (max-width:560px){dl.parts{grid-template-columns:minmax(0,1fr)} dl.parts dd{border-top:0;padding-top:0}}
+.refs{font-size:13.5px;color:var(--muted);padding-left:1.2em;max-width:90ch}
+.refs li{margin-bottom:5px}
+.refs a{color:inherit}
+/* Keys: plain-language legend tied to each drawing */
+.key{display:grid;gap:16px;margin-top:20px}
+.key-h{margin:0 0 8px;font-family:var(--mono);font-size:11.5px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.key-h span{font-family:var(--body);font-size:12.5px;letter-spacing:0;text-transform:none;margin-left:6px}
+.key-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media (max-width:760px){.key-grid{grid-template-columns:minmax(0,1fr)}}
+.key-item{display:grid;grid-template-columns:40px minmax(0,1fr);column-gap:12px;row-gap:2px;align-content:start;text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--fg);font:inherit;font-size:14px;line-height:1.45;cursor:pointer;transition:border-color .15s,background-color .15s}
+.key-item svg{grid-row:1 / span 2;width:40px;height:28px;margin-top:2px;overflow:visible}
+.key-item b{font-weight:600}
+.key-item span{font-size:13.5px;color:var(--muted)}
+.key-item:hover,.key-item.on{border-color:color-mix(in srgb,var(--myosin) 55%,var(--line));background:color-mix(in srgb,var(--myosin) 7%,transparent)}
+.key-item[aria-pressed="true"]{border-color:var(--myosin)}
+.ks{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.kc-fg{stroke:var(--fg)} .kc-mu{stroke:var(--muted)} .kc-my{stroke:var(--myosin)} .kc-ac{stroke:var(--actin)} .kc-ti{stroke:var(--titin)}
+.kf-ac{fill:var(--actin)} .kf-ca{fill:var(--ca)} .kf-my{fill:var(--myosin)} .kf-mu{fill:var(--muted)} .kf-ov{fill:color-mix(in srgb,var(--myosin) 22%,transparent)}
+#xbMol [data-part]{transition:opacity .15s}
+#xbMol .dimmed{opacity:.12}
+ol.steps{margin:0 0 14px;padding-left:1.3em}
+ol.steps li{margin-bottom:6px;padding-left:4px}
+@media (prefers-reduced-motion: reduce){.tm,.xb-tn,.pill rect,.key-item,#xbMol [data-part]{transition:none}}
+@media (max-width:520px){.panel{padding:14px}.wrap{padding-inline:16px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="site-nav" aria-label="Website navigation">
+    <a href="/#models">← MuseEnGen / Interactive models</a>
+    <button type="button" id="themeToggle" aria-label="Switch color theme">Switch theme</button>
+  </nav>
+  <header class="prose">
+    <p class="eyebrow">Striated muscle · the 2 µm repeat</p>
+    <h1>The <em>sarcomere</em></h1>
+    <p class="lede">The repeating contractile unit of striated muscle: myosin thick filaments interdigitated with actin thin filaments, bounded by Z-discs about 2&nbsp;µm apart. The filaments do not appreciably shorten: myosin motors move actin past the thick filaments. Force depends on overlap, calcium-dependent thin-filament activation, the number of available myosin motors and the mechanical load.</p>
+    <nav class="on-page" aria-label="On this page">
+      <a href="#geometry">1 · Filament geometry</a><a href="#cycle">2 · ATP cycle</a><a href="#fv">3 · Force and speed</a><a href="#model">4 · Wall-model approximation</a>
+    </nav>
+    <div class="learning-note">
+      <h3>Start with one question</h3>
+      <p>Why does filling the heart more strongly often increase the force of its next beat? Work from filament overlap to calcium regulation, molecular motors and finally a ventricular wall model. These are linked explanations, <strong>not a simulation of a particular patient or a validated full-heart contraction.</strong></p>
+    </div>
+  </header>
+
+  <section class="panel" id="geometry" aria-labelledby="f1h">
+    <div class="panel-head">
+      <div><p class="figlabel">Fig. 1 · Geometry</p><h2 id="f1h">Length sets overlap</h2></div>
+      <p class="sub">Drag the slider or the curve. Use the key to find each part.</p>
+    </div>
+    <canvas id="sarc" role="img" aria-label="Sarcomere schematic"></canvas>
+    <p class="cap">Axial filament lengths are drawn to scale in this schematic (not the filament diameters, head sizes or lattice spacing). The thick filament is 1.6&nbsp;µm long, with a 0.2&nbsp;µm head-free bare zone. Each thin filament runs about 1.025&nbsp;µm from the Z-disc in this example. Point at or tap an entry in the key below to pick that part out in the drawing.</p>
+
+    <div class="controls">
+      <div class="field">
+        <label for="sl"><span>Sarcomere length</span><output id="slOut" for="sl">2.20 µm</output></label>
+        <input type="range" id="sl" min="1.30" max="3.80" step="0.01" value="2.20">
+      </div>
+      <div class="ctrl-row">
+        <div class="field">
+          <span class="lab" id="modeLab">Muscle</span>
+          <fieldset class="seg" aria-labelledby="modeLab">
+            <legend>Muscle</legend>
+            <input type="radio" name="mode" id="mSk" value="skeletal" checked><label for="mSk">Skeletal (frog)</label>
+            <input type="radio" name="mode" id="mCa" value="cardiac"><label for="mCa">Cardiac (illustrative)</label>
+          </fieldset>
+        </div>
+        <div class="field" id="skelAct">
+          <span class="lab" id="actLab">Activation</span>
+          <fieldset class="seg" aria-labelledby="actLab">
+            <legend>Activation</legend>
+            <input type="radio" name="act" id="aRel" value="0"><label for="aRel">Relaxed</label>
+            <input type="radio" name="act" id="aTet" value="1" checked><label for="aTet">Tetanus</label>
+          </fieldset>
+        </div>
+        <div class="field grow" id="cardAct" hidden>
+          <label for="pca"><span>Ca²⁺</span><output id="pcaOut" for="pca">pCa 5.80 · 1.58 µM</output></label>
+          <input type="range" id="pca" class="ca-range" min="-7.00" max="-4.50" step="0.05" value="-5.80">
+        </div>
+      </div>
+    </div>
+
+    <div class="key" id="sarcKey">
+      <div class="key-group">
+        <h3 class="key-h">Filaments and anchors</h3>
+        <div class="key-grid">
+          <button type="button" class="key-item" data-part="z" aria-pressed="false">
+            <svg viewBox="0 0 40 28" aria-hidden="true"><polyline class="ks kc-fg" stroke-width="2" points="20,2 17.5,7 22.5,12 17.5,17 22.5,22 20,26"/></svg>
+            <b>Z-disc</b>
+            <span>End wall of the sarcomere. Thin filaments and titin are anchored here. Contraction pulls the two Z-discs toward each other.</span>
+          </button>
+          <button type="button" class="key-item" data-part="mline" aria-pressed="false">
+            <svg viewBox="0 0 40 28" aria-hidden="true"><line class="ks kc-mu" x1="20" y1="2" x2="20" y2="26" stroke-width="1.5" stroke-dasharray="3 3.5"/></svg>
+            <b>M-line</b>
+            <span>Centre line. Holds the thick filaments in place and lined up with each other.</span>
+          </button>
+          <button type="button" class="key-item" data-part="myosin" aria-pressed="false">
+            <svg viewBox="0 0 40 28" aria-hidden="true"><line class="ks kc-my" x1="5" y1="14" x2="35" y2="14" stroke-width="5"/></svg>
+            <b>Thick filament (myosin)</b>
+            <span>A bipolar bundle of myosin II molecules, represented as 1.6&nbsp;µm long. Its ends turn amber when the schematic reaches an extreme, nonphysiological Z-disc collision.</span>
+          </button>
+          <button type="button" class="key-item" data-part="actin" aria-pressed="false">
+            <svg viewBox="0 0 40 28" aria-hidden="true"><line class="ks kc-ac" x1="3" y1="14" x2="37" y2="14" stroke-width="1.4"/><g class="kf-ac"><circle cx="4" cy="14" r="1.6"/><circle cx="8.5" cy="14" r="1.6"/><circle cx="13" cy="14" r="1.6"/><circle cx="17.5" cy="14" r="1.6"/><circle cx="22" cy="14" r="1.6"/><circle cx="26.5" cy="14" r="1.6"/><circle cx="31" cy="14" r="1.6"/><circle cx="35.5" cy="14" r="1.6"/></g></svg>
+            <b>Thin filament (actin)</b>
+            <span>The rope the motors pull on, about 1&nbsp;µm long. Anchored at the Z-disc, it slides toward the M-line during contraction.</span>
+          </button>
+          <button type="button" class="key-item" data-part="titin" aria-pressed="false">
+            <svg viewBox="0 0 40 28" aria-hidden="true"><polyline class="ks kc-ti" stroke-width="1.3" points="3,14 6.4,10.5 9.8,17.5 13.2,10.5 16.6,17.5 20,10.5 23.4,17.5 26.8,10.5 30.2,17.5 33.6,10.5 37,14"/></svg>
+            <b>Titin</b>
+            <span>A giant spring from the Z-disc to the thick filament. It resists overstretch, supplies passive tension and keeps the thick filament centred.</span>
+          </button>
+          <button type="button" class="key-item" data-part="neighbors" aria-pressed="false">
+            <svg viewBox="0 0 40 28" aria-hidden="true"><g opacity=".35"><line class="ks kc-my" x1="4" y1="10" x2="36" y2="10" stroke-width="4"/><line class="ks kc-ac" x1="4" y1="18" x2="36" y2="18" stroke-width="1.5"/></g></svg>
+            <b>Neighbouring sarcomeres</b>
+            <span>Faded at each edge. A cardiac myofibril contains dozens of sarcomeres in series. Their small shortenings add along the myofibril; many myofibrils also act in parallel to produce force.</span>
+          </button>
+        </div>
+      </div>
+      <div class="key-group">
+        <h3 class="key-h">Motor and switch</h3>
+        <div class="key-grid">
+          <button type="button" class="key-item" data-part="heads" aria-pressed="false">
+            <svg viewBox="0 0 40 28" aria-hidden="true"><line class="ks kc-ac" x1="3" y1="5" x2="37" y2="5" stroke-width="1.4"/><line class="ks kc-my" x1="3" y1="21" x2="37" y2="21" stroke-width="4.5"/><line class="ks kc-my" x1="9" y1="18.5" x2="12" y2="6.5" stroke-width="1.6"/><line class="ks kc-my" x1="19" y1="18.5" x2="22" y2="6.5" stroke-width="1.6"/><line class="ks kc-my" x1="29" y1="18.5" x2="34" y2="12" stroke-width="1.2" opacity=".5"/></svg>
+            <b>Myosin heads</b>
+            <span>The motors. Attached heads generate force and can move actin by roughly 5–10&nbsp;nm per stroke; ATP binding permits detachment and ATP hydrolysis primes the next stroke (Fig.&nbsp;2). Solid heads are attached; faint heads are detached.</span>
+          </button>
+          <button type="button" class="key-item" data-part="tn" aria-pressed="false">
+            <svg viewBox="0 0 40 28" aria-hidden="true"><line class="ks kc-ac" x1="3" y1="14" x2="37" y2="14" stroke-width="1.4"/><circle class="kf-ca" cx="9" cy="14" r="2.8"/><circle class="kf-ca" cx="20" cy="14" r="2.8"/><circle class="kf-ca" cx="31" cy="14" r="2.8"/></svg>
+            <b>Troponin with Ca²⁺ (amber)</b>
+            <span>A calcium-controlled switch. Ca²⁺ binding to troponin C favors movement of tropomyosin, making actin sites accessible. Amber dots depict activation schematically, not a measured distribution of bound calcium.</span>
+          </button>
+          <button type="button" class="key-item" data-part="overlap" aria-pressed="false">
+            <svg viewBox="0 0 40 28" aria-hidden="true"><rect class="kf-ov" x="13" y="2" width="15" height="24"/><line class="ks kc-ac" x1="3" y1="9" x2="28" y2="9" stroke-width="1.4"/><line class="ks kc-my" x1="13" y1="18" x2="38" y2="18" stroke-width="4"/></svg>
+            <b>Overlap zone (blue shading)</b>
+            <span>Where heads can reach actin. More overlap means more heads pulling and more force, up to the plateau in the curve below.</span>
+          </button>
+        </div>
+      </div>
+      <div class="key-group">
+        <h3 class="key-h">Bands <span>regions named for what overlaps, not separate parts</span></h3>
+        <div class="key-grid">
+          <button type="button" class="key-item" data-part="aband" aria-pressed="false">
+            <svg viewBox="0 0 40 28" aria-hidden="true"><line class="ks kc-ac" x1="2" y1="4" x2="14" y2="4" stroke-width="1.4"/><line class="ks kc-ac" x1="26" y1="4" x2="38" y2="4" stroke-width="1.4"/><line class="ks kc-my" x1="7" y1="11" x2="33" y2="11" stroke-width="4"/><path class="ks kc-my" stroke-width="1.5" d="M7,18 V23 H33 V18"/></svg>
+            <b>A band</b>
+            <span>The length of the thick filament. It stays 1.6&nbsp;µm at every sarcomere length. A is for anisotropic, how it looks under polarized light.</span>
+          </button>
+          <button type="button" class="key-item" data-part="iband" aria-pressed="false">
+            <svg viewBox="0 0 40 28" aria-hidden="true"><line class="ks kc-fg" x1="3" y1="1" x2="3" y2="14" stroke-width="2"/><line class="ks kc-ac" x1="3" y1="4" x2="27" y2="4" stroke-width="1.4"/><line class="ks kc-my" x1="19" y1="11" x2="38" y2="11" stroke-width="4"/><path class="ks kc-ac" stroke-width="1.5" d="M3,18 V23 H19 V18"/></svg>
+            <b>I band</b>
+            <span>Thin filament only, with no myosin. It shrinks as the sarcomere shortens. I is for isotropic.</span>
+          </button>
+          <button type="button" class="key-item" data-part="hzone" aria-pressed="false">
+            <svg viewBox="0 0 40 28" aria-hidden="true"><line class="ks kc-ac" x1="2" y1="4" x2="14" y2="4" stroke-width="1.4"/><line class="ks kc-ac" x1="26" y1="4" x2="38" y2="4" stroke-width="1.4"/><line class="ks kc-my" x1="2" y1="11" x2="38" y2="11" stroke-width="4"/><path class="ks kc-mu" stroke-width="1.5" d="M14,18 V23 H26 V18"/></svg>
+            <b>H zone</b>
+            <span>Thick filament only, with no actin. It shrinks as the thin filaments slide in and disappears below about 2.05&nbsp;µm.</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="split">
+      <div>
+        <dl class="ro">
+          <div><dt>Sarcomere length</dt><dd id="roSL"></dd></div>
+          <div><dt>A band</dt><dd id="roA"></dd></div>
+          <div><dt>I band</dt><dd id="roI"></dd></div>
+          <div><dt>H zone</dt><dd id="roH"></dd></div>
+          <div><dt>Head-bearing overlap</dt><dd id="roOv"></dd></div>
+          <div><dt>Thin-filament double overlap</dt><dd id="roDbl"></dd></div>
+          <div class="card-only" hidden><dt>pCa₅₀ at this length</dt><dd id="roP50"></dd></div>
+          <div class="card-only" hidden><dt>Fraction activated</dt><dd id="roAct"></dd></div>
+          <div class="key"><dt>Active F/F₀</dt><dd id="roFa"></dd></div>
+          <div class="key"><dt>Passive F/F₀</dt><dd id="roFp"></dd></div>
+        </dl>
+        <p class="status" id="status" aria-live="polite"></p>
+      </div>
+      <figure>
+        <svg id="ltPlot" class="plot" role="img" aria-label="Force against sarcomere length"></svg>
+        <div class="legend">
+          <span><i class="sw active"></i>Active</span>
+          <span class="card-only" hidden><i class="sw sat"></i>Active at saturating Ca²⁺</span>
+          <span><i class="sw passive"></i>Passive (titin, ECM)</span>
+          <span><i class="sw total"></i>Total</span>
+        </div>
+      </figure>
+    </div>
+    <p class="cap"><strong>What is plotted:</strong> active isometric force normalized to an illustrative maximum (F/F₀); passive force is plotted on the same arbitrary reference scale. The skeletal curve approximates the frog-fiber measurements of Gordon, Huxley and Julian (1966); the idealized plateau here extends to 2.25&nbsp;µm, whereas the measured plateau was about 2.05–2.20&nbsp;µm. The cardiac option reuses the <em>same illustrative geometry</em> with a length-sensitive Hill activation (n = 4; pCa₅₀ = 5.70 + 0.35·(SL/µm − 2)). This is a teaching model, <strong>not a fitted human cardiac force–calcium law</strong>. Passive exponentials are illustrative, not experimental curves.</p>
+  </section>
+
+  <section class="text prose">
+    <h3>What happens in one contraction</h3>
+    <ol class="steps">
+      <li>An electrical impulse triggers the release of Ca²⁺ from stores inside the cell.</li>
+      <li>Ca²⁺ binds troponin (the amber dots). Tropomyosin moves aside and uncovers the binding sites on actin.</li>
+      <li>Myosin heads in the overlap zone grab actin, swing, let go and grab again. Each cycle uses one ATP (Fig.&nbsp;2).</li>
+      <li>The pulling slides the thin filaments toward the M-line, so the Z-discs move closer. The I band and H zone shrink; the A band does not change.</li>
+      <li>Cytosolic Ca²⁺ falls as SERCA pumps it into the sarcoplasmic reticulum and other transporters extrude it. Thin-filament activation declines, ATP supports cross-bridge detachment, and elastic recoil plus renewed ventricular filling lengthen the sarcomeres.</li>
+    </ol>
+
+    <h3>Reading the curve</h3>
+    <p><strong>Descending limb in this geometric approximation, 2.25–3.65&nbsp;µm.</strong> Force falls in proportion to overlap and reaches zero when the thin filament tips leave the thick filament. Gordon, Huxley and Julian needed a length-clamped segment of the fiber to see this line cleanly; without the clamp, sarcomere non-uniformity smears it.</p>
+    <p><strong>Idealized plateau, 2.05–2.25&nbsp;µm.</strong> The thin filament tips sit in the bare zone, which carries no heads, so extra length recruits no extra cross-bridges.</p>
+    <p><strong>Short-length ascending limb, below about 2.05&nbsp;µm.</strong> Thin filaments cross the M-line into the opposite half and get in each other’s way. Below about 1.65&nbsp;µm the thick filaments press on the Z-discs and force collapses.</p>
+
+    <h3>The heart works on the ascending limb</h3>
+    <p>Physiological cardiac sarcomeres commonly occupy a narrower length range, approximately 1.8–2.3&nbsp;µm, than the full skeletal demonstration. Stretch can increase force at the <em>same calcium transient</em> through length-dependent activation: calcium sensitivity changes and the availability of myosin heads can also change. This helps explain the cellular contribution to the <strong>Frank–Starling mechanism</strong>, in which greater ventricular filling generally augments stroke volume, all else being equal. Switch Fig.&nbsp;1 to Cardiac and keep pCa fixed while changing length. Notice the gain even without changing calcium. The display intentionally isolates one illustrative activation effect; real myocardium also exhibits length dependence of maximal calcium-activated force.</p>
+    <p>The molecular explanation is still being resolved. Changes in lattice spacing, troponin regulation, titin-based strain, myosin OFF-to-ON recruitment and myosin-binding protein C can all contribute; their relative importance depends on preparation and species. Healthy ventricular myocardium generally operates on the ascending portion of its length–tension relation; passive titin and extracellular matrix limit excessive stretch. Do not read the frog-fiber descending limb as the normal operating range of a human heart.</p>
+    <div class="learning-note">
+      <h3>Try this comparison</h3>
+      <ol><li>In Skeletal mode, set length to 2.20&nbsp;µm, then 3.20&nbsp;µm. Active force falls as available cross-bridges disappear.</li>
+      <li>In Cardiac mode, hold pCa at 5.80 and compare 1.90 with 2.20&nbsp;µm. The cardiac teaching curve combines overlap with greater calcium sensitivity.</li></ol>
+      <p>One control changes <em>geometry</em>; the other changes <em>activation</em>. Neither graph by itself predicts whole-heart pressure.</p>
+    </div>
+  </section>
+
+  <section class="panel" id="cycle" aria-labelledby="f2h">
+    <div class="panel-head">
+      <div><p class="figlabel">Fig. 2 · Chemistry</p><h2 id="f2h">One cross-bridge cycle</h2></div>
+      <p class="sub">Step through it, or play. Turn Ca²⁺ off to see where regulation stops it.</p>
+    </div>
+    <div class="xb-grid">
+      <svg id="xbMol" viewBox="0 0 520 236" role="img" aria-label="Myosin head on an actin filament"></svg>
+      <svg id="xbRing" viewBox="0 0 300 300" role="group" aria-label="Cross-bridge cycle states"></svg>
+      <div class="key" id="xbKey">
+        <h3 class="key-h">Parts in this drawing</h3>
+        <div class="key-grid">
+          <button type="button" class="key-item" data-part="actin" aria-pressed="false">
+            <svg viewBox="0 0 40 28" aria-hidden="true"><g class="kf-ac"><circle cx="8" cy="9" r="5"/><circle cx="19" cy="9" r="5"/><circle cx="30" cy="9" r="5"/></g><g class="kf-ac" opacity=".7"><circle cx="13.5" cy="19" r="5"/><circle cx="24.5" cy="19" r="5"/><circle cx="35.5" cy="19" r="5"/></g></svg>
+            <b>Actin</b>
+            <span>The track. Each bead is one actin subunit. The thin filament is two strands of them twisted together.</span>
+          </button>
+          <button type="button" class="key-item" data-part="tm" aria-pressed="false">
+            <svg viewBox="0 0 40 28" aria-hidden="true"><path class="ks kc-fg" stroke-width="3.5" opacity=".55" d="M3,14 Q11,9 19,14 T35,14"/></svg>
+            <b>Tropomyosin</b>
+            <span>A strand lying along the actin. At rest it covers the spots where myosin binds.</span>
+          </button>
+          <button type="button" class="key-item" data-part="tn" aria-pressed="false">
+            <svg viewBox="0 0 40 28" aria-hidden="true"><path class="ks kc-fg" stroke-width="3" opacity=".3" d="M3,14 Q11,9 19,14 T35,14"/><circle class="kf-mu" cx="11" cy="14" r="5"/><circle class="kf-ca" cx="28" cy="14" r="5"/></svg>
+            <b>Troponin</b>
+            <span>The calcium sensor, one for every seven actins. Amber means Ca²⁺ is bound and tropomyosin has been pulled aside; grey means off.</span>
+          </button>
+          <button type="button" class="key-item" data-part="motor" aria-pressed="false">
+            <svg viewBox="0 0 40 28" aria-hidden="true"><ellipse class="kf-my" cx="20" cy="14" rx="7.5" ry="11" transform="rotate(-25 20 14)"/></svg>
+            <b>Motor domain</b>
+            <span>The working end of myosin. It grips actin and splits ATP.</span>
+          </button>
+          <button type="button" class="key-item" data-part="lever" aria-pressed="false">
+            <svg viewBox="0 0 40 28" aria-hidden="true"><line class="ks kc-my" x1="14" y1="25" x2="26" y2="4" stroke-width="5.5"/></svg>
+            <b>Lever arm</b>
+            <span>Turns a small shape change in the motor into a 5–10&nbsp;nm swing. That swing is the power stroke.</span>
+          </button>
+          <button type="button" class="key-item" data-part="neck" aria-pressed="false">
+            <svg viewBox="0 0 40 28" aria-hidden="true"><path class="ks kc-my" stroke-width="3.5" opacity=".8" d="M3,23 Q20,23 32,6"/></svg>
+            <b>Neck</b>
+            <span>A flexible link that lets the head reach from the thick filament to the actin.</span>
+          </button>
+          <button type="button" class="key-item" data-part="pocket" aria-pressed="false">
+            <svg viewBox="0 0 40 28" aria-hidden="true"><ellipse class="kf-my" cx="20" cy="14" rx="7.5" ry="11" transform="rotate(-25 20 14)"/><circle class="kf-ca" cx="20" cy="14" r="3.5"/></svg>
+            <b>Nucleotide pocket</b>
+            <span>Holds ATP, or ADP and phosphate (amber dot). What it holds decides whether the head grips actin or lets go.</span>
+          </button>
+          <button type="button" class="key-item" data-part="parked" aria-pressed="false">
+            <svg viewBox="0 0 40 28" aria-hidden="true"><g class="kf-my" opacity=".3"><ellipse cx="13" cy="14" rx="4.5" ry="9" transform="rotate(-35 13 14)"/><ellipse cx="27" cy="14" rx="4.5" ry="9" transform="rotate(-35 27 14)"/></g></svg>
+            <b>Parked heads</b>
+            <span>Myosin heads in an OFF configuration on the thick filament are less available to attach to actin. Mechanical load and regulatory proteins help control recruitment.</span>
+          </button>
+          <button type="button" class="key-item" data-part="backbone" aria-pressed="false">
+            <svg viewBox="0 0 40 28" aria-hidden="true"><rect class="kf-my" x="3" y="10" width="34" height="8" rx="4"/></svg>
+            <b>Thick filament backbone</b>
+            <span>The bundled tails of the myosin molecules. Every head is anchored here.</span>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="btns">
+      <button type="button" class="primary" id="xbStep">Step</button>
+      <button type="button" id="xbPlay" aria-pressed="false">Play</button>
+      <label class="toggle" for="xbCa"><input type="checkbox" id="xbCa" checked>Ca²⁺ bound to troponin</label>
+    </div>
+    <div class="xb-desc" aria-live="polite">
+      <p class="chem" id="xbChem"></p>
+      <h3 id="xbName"></h3>
+      <p id="xbText"></p>
+      <p class="note" id="xbNote"></p>
+    </div>
+    <p class="cap">Schematic and not to scale; the lever swing is exaggerated. The thick filament is held still here, so the thin filament is what moves.</p>
+  </section>
+
+  <section class="text prose">
+    <p>A. F. Huxley's 1957 model used strain-dependent attachment and detachment rates, f(x) and g(x), to explain why faster filament sliding tends to reduce the population of force-bearing cross-bridges. Hill's older force–velocity hyperbola is an <em>empirical macroscopic relation</em>; cross-bridge models can approximate it, but the two equations are not an exact algebraic identity. In the cycle above, ATP binding promotes release, hydrolysis primes the motor, and phosphate release accompanies force generation.</p>
+  </section>
+
+  <section class="panel" id="fv" aria-labelledby="f3h">
+    <div class="panel-head">
+      <div><p class="figlabel">Fig. 3 · Mechanics</p><h2 id="f3h">Load sets speed</h2></div>
+      <p class="sub">Hill (1938): (<span class="sym">F</span> + <span class="sym">a</span>)(<span class="sym">v</span> + <span class="sym">b</span>) = (<span class="sym">F</span>₀ + <span class="sym">a</span>)<span class="sym">b</span></p>
+    </div>
+    <div class="split rev">
+      <figure>
+        <svg id="fvPlot" class="plot" role="img" aria-label="Force–velocity and power curves"></svg>
+        <div class="legend">
+          <span><i class="sw active"></i>Velocity (Hill)</span>
+          <span><i class="sw power"></i>Power (right axis)</span>
+          <span class="lin-only" hidden><i class="sw lin"></i>Linear law</span>
+        </div>
+      </figure>
+      <div class="controls" style="margin-top:0">
+        <div class="field">
+          <label for="fvLoad"><span>Load F/F₀</span><output id="fvLoadOut" for="fvLoad">0.30</output></label>
+          <input type="range" id="fvLoad" min="0" max="1" step="0.01" value="0.30">
+        </div>
+        <div class="field">
+          <label for="fvA"><span>Curvature a/F₀</span><output id="fvAOut" for="fvA">0.25</output></label>
+          <input type="range" id="fvA" min="0.10" max="1.00" step="0.01" value="0.25">
+        </div>
+        <label class="toggle" for="fvLin"><input type="checkbox" id="fvLin">Overlay a linear law (CircAdapt-type element, Fig.&nbsp;4)</label>
+        <dl class="ro">
+          <div class="key"><dt>Velocity v/vₘₐₓ</dt><dd id="fvV"></dd></div>
+          <div class="key"><dt>Power P/(F₀·vₘₐₓ)</dt><dd id="fvP"></dd></div>
+          <div><dt>Peak power at F/F₀</dt><dd id="fvFs"></dd></div>
+          <div><dt>Peak power</dt><dd id="fvPs"></dd></div>
+          <div class="lin-only" hidden><dt>Linear law: velocity</dt><dd id="fvLV"></dd></div>
+          <div class="lin-only" hidden><dt>Linear law: power</dt><dd id="fvLP"></dd></div>
+        </dl>
+      </div>
+    </div>
+    <p class="cap">Normalized, <span class="sym">v</span>/<span class="sym">v</span>ₘₐₓ = α(1 − <span class="sym">f</span>)/(<span class="sym">f</span> + α) with <span class="sym">f</span> = <span class="sym">F</span>/<span class="sym">F</span>₀ and α = <span class="sym">a</span>/<span class="sym">F</span>₀. A single <em>isometric</em> sarcomere is at the v = 0 end. <em>Isovolumic</em> ventricular contraction means chamber volume is fixed—not that every wall fiber has zero shortening speed. During ejection, fibers generally shorten against the coupled wall and vascular load. A smaller α bends the curve harder and lowers the load at peak power; slow muscle tends to have a smaller α than fast muscle.</p>
+  </section>
+
+  <section class="text" id="model">
+    <div class="prose">
+      <h2>From sarcomere to ventricular wall</h2>
+      <p>A mechanistic whole-heart model must translate molecular behavior into wall-level stress and chamber pressure. CircAdapt-lineage models (TriSeg and Patch2022) use a <em>phenomenological three-element Hill arrangement</em>: a contractile element with an elastic element in series, plus a passive elastic branch in parallel. The expressions here summarize the published Patch2022 form; they are <strong>not a direct extract from the current MuseEnGen CV-3D solver</strong>. Parameters shown are reference values associated with the CircAdapt/Lumens formulation, not calibrated values for MuseEnGen's integrated heart.</p>
+    </div>
+    <div class="eqs" role="group" aria-label="Sarcomere equations">
+      <div class="eq"><var>L</var><sub>s</sub> ≈ <var>L</var><sub>s,ref</sub> · √(<var>A</var><sub>m</sub> / <var>A</var><sub>m,ref</sub>) &nbsp; (zero-curvature approximation)</div>
+      <div class="eq">d<var>L</var><sub>si</sub>/d<var>t</var> = <var>v</var><sub>max</sub> · [ (<var>L</var><sub>s</sub> − <var>L</var><sub>si</sub>) / <var>L</var><sub>se,iso</sub> − 1 ]</div>
+      <div class="eq"><var>σ</var><sub>act</sub> = <var>S</var><sub>f,act</sub> · <var>C</var> · 1.51 (<var>L</var><sub>si</sub>/<var>L</var><sub>si,0</sub> − 1) · (<var>L</var><sub>s</sub> − <var>L</var><sub>si</sub>) / <var>L</var><sub>se,iso</sub></div>
+      <div class="eq">d<var>C</var>/d<var>t</var> = <var>C</var><sub>L</sub> · <var>F</var><sub>rise</sub>(<var>t</var>)/<var>τ</var><sub>R</sub> − <var>C</var> · <var>F</var><sub>decay</sub>(t)/<var>τ</var><sub>D</sub>, &nbsp; <var>C</var><sub>L</sub> = tanh[4 ((<var>L</var><sub>si</sub> − <var>L</var><sub>si,0</sub>)/(1&nbsp;µm))²]</div>
+    </div>
+    <div class="tablewrap">
+      <table class="k">
+        <thead><tr><th>Symbol</th><th>Value</th><th>Meaning</th></tr></thead>
+        <tbody>
+          <tr><td class="s">L<sub>s,ref</sub></td><td class="v">2.0 µm</td><td>Reference sarcomere length, at reference wall geometry and strain</td></tr>
+          <tr><td class="s">L<sub>si,0</sub></td><td class="v">1.51 µm</td><td>Contractile element length with zero active stress</td></tr>
+          <tr><td class="s">L<sub>se,iso</sub></td><td class="v">0.04 µm</td><td>Series elastic length under isometric stress</td></tr>
+          <tr><td class="s">v<sub>max</sub></td><td class="v">7 µm/s</td><td>Unloaded shortening velocity</td></tr>
+          <tr><td class="s">σ<sub>act</sub> / σ<sub>pas</sub></td><td class="v">120 / 7 kPa</td><td>Active and passive stress scales</td></tr>
+          <tr><td class="s">τ<sub>R</sub> / τ<sub>D</sub> / τ<sub>sc</sub></td><td class="v">48 / 32 / 425 ms</td><td>Rise, decay and duration scaling</td></tr>
+          <tr><td class="s">C<sub>rest</sub></td><td class="v">0.02</td><td>Diastolic resting activation</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="prose">
+      <h3>What the forms imply</h3>
+      <p>The factor 1.51(L<sub>si</sub>/L<sub>si,0</sub> − 1) grows approximately linearly with contractile length; it is a <em>phenomenological proxy</em> for ascending-limb behavior, not an explicit count of actin–myosin overlaps. No descending limb is included in this reduced law.</p>
+      <p><span class="sym">C</span><sub>L</sub> carries length-dependent activation. Together with the linear factor, the displayed <em>steady isometric proxy</em> changes by roughly 3.8× between onset lengths L<sub>s</sub> = 1.9 and 2.2&nbsp;µm. This is an output of the simplified equation, not a measured human Frank–Starling gain.</p>
+      <p>With fixed total length, the isolated contractile-element ODE relaxes toward L<sub>s</sub> − L<sub>se,iso</sub> with a mathematical time constant L<sub>se,iso</sub>/v<sub>max</sub> ≈ 5.7&nbsp;ms. That is <em>not</em> the time constant of a cardiac twitch, which also depends on excitation–contraction coupling, activation and mechanics. While shortening at velocity <span class="sym">v</span>, the series term equals 1 − <span class="sym">v</span>/<span class="sym">v</span><sub>max</sub>, so the element’s force–velocity relation is linear rather than hyperbolic. With equal <span class="sym">F</span>₀ and <span class="sym">v</span><sub>max</sub>, a linear law delivers more velocity and power at intermediate loads than Hill’s curve (overlay it in Fig.&nbsp;3).</p>
+    </div>
+
+    <div class="panel" id="operating" aria-labelledby="f4h">
+      <div class="panel-head">
+        <div><p class="figlabel">Fig. 4 · Model leverage</p><h2 id="f4h">The operating point</h2></div>
+        <p class="sub">Peak isometric active stress, relative to <span class="sym">L</span><sub>s</sub> = 2.0&nbsp;µm.</p>
+      </div>
+      <div class="split rev">
+        <figure>
+          <svg id="opPlot" class="plot" role="img" aria-label="Relative peak isometric active stress against sarcomere length"></svg>
+        </figure>
+        <div class="controls" style="margin-top:0">
+          <div class="field">
+            <label for="opLs"><span>L<sub>s</sub> at onset of contraction</span><output id="opLsOut" for="opLs">2.00 µm</output></label>
+            <input type="range" id="opLs" min="1.70" max="2.40" step="0.01" value="2.00">
+          </div>
+          <dl class="ro">
+            <div><dt>A<sub>m</sub>/A<sub>m,ref</sub></dt><dd id="opAm"></dd></div>
+            <div><dt>L<sub>si</sub> (isometric)</dt><dd id="opLsi"></dd></div>
+            <div><dt>L<sub>si</sub> − L<sub>si,0</sub></dt><dd id="opX"></dd></div>
+            <div><dt>C<sub>L</sub>(L<sub>si</sub>)</dt><dd id="opCL"></dd></div>
+            <div class="key"><dt>Relative peak σ<sub>act</sub></dt><dd id="opR"></dd></div>
+          </dl>
+        </div>
+      </div>
+      <p class="cap">Assumes <span class="sym">C</span> peaks in proportion to <span class="sym">C</span><sub>L</sub>, as it does while the rise term dominates, and isometric conditions (<span class="sym">L</span><sub>s</sub> − <span class="sym">L</span><sub>si</sub> = <span class="sym">L</span><sub>se,iso</sub>). The shaded band shows the shift in L<sub>s</sub> caused by a ±10% change in reference wall area with current area held fixed. This isolates one input sensitivity; it does not represent a statistical confidence interval. The full Patch2022 strain relation also contains wall-curvature corrections omitted from the displayed square-root approximation.</p>
+    </div>
+    <div class="prose">
+      <p>In the zero-curvature approximation, a ±10% change in reference area corresponds to approximately −0.093 to +0.108&nbsp;µm of calculated sarcomere length near 2.0&nbsp;µm. The figure's reduced stress proxy then changes by approximately −44% to +57%. This is a <strong>local sensitivity demonstration</strong>, not evidence that a particular low-pressure simulation is explained by reference area. In a coupled heart, wall geometry, passive stiffness, calcium handling, myofilament kinetics, loading and numerical closure must be assessed together.</p>
+    </div>
+  </section>
+
+  <section class="text prose" id="boundaries">
+    <h2>What this explorer does—and does not—show</h2>
+    <p><strong>Figure 1</strong> is an idealized filament-and-activation example. <strong>Figure 2</strong> is a five-state teaching cycle, not a stochastic simulation of actomyosin kinetics. <strong>Figure 3</strong> compares normalized constitutive laws at fixed activation, and <strong>Figure 4</strong> isolates one sensitivity of a published reduced wall law. The controls are explanatory; they do not share a single parameterized physiological plant.</p>
+    <p>Moving from the molecule to the ventricle requires additional levels: sarcomeres form myofibrils, myofibrils make up cardiomyocytes, myocytes form anisotropic tissue, and tissue interacts with ventricular geometry, valves and circulation. MuseEnGen develops those coupled organ mechanisms separately. <a href="/models/heart_cv3d.html">Explore the heart-model visualization</a> and compare its stated validation limits with this teaching page.</p>
+    <p class="source-note">Education and research only · No patient-specific physiological estimates · No clinical validation implied.</p>
+  </section>
+
+  <section class="text" id="parts">
+    <h2>Parts in more depth</h2>
+    <dl class="parts">
+      <dt>Z-disc</dt><dd>α-actinin cross-links antiparallel thin filaments from neighboring sarcomeres and anchors titin’s N-terminus. Also a mechanosensing and signaling hub.</dd>
+      <dt>Thin filament</dt><dd>F-actin with tropomyosin and the troponin complex (TnC, TnI, TnT), one per seven actins along each strand (38.5&nbsp;nm repeat). Pointed-end length is set by tropomodulin and leiomodin and varies in heart muscle, roughly 0.95–1.1&nbsp;µm.</dd>
+      <dt>Thick filament</dt><dd>Bipolar assembly of about 300 myosin II molecules, 1.6&nbsp;µm long with a 0.15–0.2&nbsp;µm bare zone. MyBP-C sits in the C-zone of each half and tunes both thick- and thin-filament activation.</dd>
+      <dt>Titin</dt><dd>A single 3–4&nbsp;MDa molecule spanning Z-disc to M-line. Its I-band segment is the spring behind most cell-level passive tension. The heart co-expresses the stiffer N2B and more compliant N2BA isoforms, and their ratio shifts in disease.</dd>
+      <dt>M-line</dt><dd>Myomesin and related proteins cross-link thick filaments and titin’s C-termini, keeping the A band in register.</dd>
+      <dt>Nebulin</dt><dd>Thin-filament ruler in skeletal muscle. The heart has the much shorter nebulette, confined to the Z-disc region.</dd>
+    </dl>
+  </section>
+
+  <section class="text" id="sources">
+    <h2>Sources</h2>
+    <ol class="refs">
+      <li>Huxley AF, Niedergerke R (1954); Huxley HE, Hanson J (1954). Nature 173: 971–976. Sliding filaments.</li>
+      <li>Huxley AF (1957). Muscle structure and theories of contraction. Prog Biophys 7: 255–318.</li>
+      <li><a href="https://physoc.onlinelibrary.wiley.com/doi/abs/10.1113/jphysiol.1966.sp007909">Gordon AM, Huxley AF, Julian FJ (1966). The variation in isometric tension with sarcomere length in vertebrate muscle fibres. J Physiol 184: 170–192.</a></li>
+      <li>Hill AV (1938). The heat of shortening and the dynamic constants of muscle. Proc R Soc B 126: 136–195.</li>
+      <li>Lymn RW, Taylor EW (1971). Mechanism of adenosine triphosphate hydrolysis by actomyosin. Biochemistry 10: 4617–4624.</li>
+      <li>McKillop DFA, Geeves MA (1993). Regulation of the interaction between actin and myosin subfragment 1. Biophys J 65: 693–701.</li>
+      <li>Kentish JC et al. (1986). Comparison between the sarcomere length–force relations of intact and skinned trabeculae from rat right ventricle. Circ Res 58: 755–768.</li>
+      <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2758607/table/Tab5">Lumens J, Delhaas T, Kirn B, Arts T (2009). Three-wall segment (TriSeg) model. Ann Biomed Eng 37: 2234–2255. Table B1.</a></li>
+      <li><a href="https://framework.circadapt.org/2407/userguide/components/patch/patch2022.html">CircAdapt 2407 documentation: Patch2022 sarcomere equations (including curvature-dependent fiber strain). Legacy documentation states that Patch2022 is being superseded by Patch.</a></li>
+      <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5642817/">Squire JM (2016). Muscle contraction: sliding filament history, sarcomere dynamics and the two Huxleys. Glob Cardiol Sci Pract 2016:e201611.</a></li>
+      <li><a href="https://pubmed.ncbi.nlm.nih.gov/37931167/">Brunello E, Fusi L (2024). Regulating striated muscle contraction: through thick and thin. Annu Rev Physiol 86:255–275.</a></li>
+      <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11428202/">Lewalle A et al. (2024). Cardiac length-dependent activation driven by force-dependent thick-filament dynamics. Biophys J 123:2996–3009.</a></li>
+    </ol>
+  </section>
+</main>
+
+<script>
+(() => {
+'use strict';
+const NS = 'http://www.w3.org/2000/svg', D2R = Math.PI / 180;
+const $ = id => document.getElementById(id);
+function S(tag, attrs, parent) { const e = document.createElementNS(NS, tag); if (attrs) for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+function T(tag, attrs, parent, text) { const e = S(tag, attrs, parent); e.textContent = text; return e; }
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, t) => a + (b - a) * t;
+const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+const RM = window.matchMedia('(prefers-reduced-motion: reduce)');
+function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+/* ---------- theme tokens for canvas ---------- */
+const TOK = {};
+function readTokens() { const cs = getComputedStyle(document.documentElement); for (const n of ['fg', 'muted', 'line', 'actin', 'myosin', 'titin', 'ca', 'panel']) TOK[n] = cs.getPropertyValue('--' + n).trim(); }
+readTokens();
+
+/* ---------- muscle model ---------- */
+const G = { thickHalf: 0.80, bareHalf: 0.10, thinLen: 1.025, zw: 0.05, maxOv: 0.70 };
+function geometry(SL) {
+  const zc = SL / 2, zFace = zc - G.zw / 2, tip = zc - G.thinLen;
+  const ov = Math.max(0, Math.min(G.thickHalf, zFace) - Math.max(G.bareHalf, tip));
+  return { zc, zFace, tip, I: Math.max(0, SL - 1.6), H: Math.max(0, SL - 2.05), ov, dbl: Math.max(0, 2.05 - SL), collide: zFace < G.thickHalf };
+}
+function fGeom(SL) {
+  if (SL >= 3.65) return 0;
+  if (SL >= 2.25) return (3.65 - SL) / 1.4;
+  if (SL >= 2.05) return 1;
+  if (SL >= 1.65) return 1 - 0.4 * (2.05 - SL);
+  if (SL >= 1.27) return 0.84 * (SL - 1.27) / 0.38;
+  return 0;
+}
+function passive(SL, mode) {
+  return mode === 'cardiac'
+    ? (SL > 1.9 ? 0.008 * (Math.exp(8 * (SL - 1.9)) - 1) : 0)
+    : (SL > 2.2 ? 0.01 * (Math.exp(3 * (SL - 2.2)) - 1) : 0);
+}
+const pCa50 = SL => 5.70 + 0.35 * (SL - 2.0);
+const actCa = (SL, pCa) => 1 / (1 + Math.pow(10, 4 * (pCa - pCa50(SL))));
+
+const st = { SL: 2.20, mode: 'skeletal', tet: true, pCa: 5.80 };
+const actOn = () => st.mode === 'cardiac' || st.tet;
+const actNow = () => st.mode === 'skeletal' ? (st.tet ? 1 : 0) : actCa(st.SL, st.pCa);
+const actCurve = x => st.mode === 'skeletal' ? (st.tet ? fGeom(x) : 0) : fGeom(x) * actCa(x, st.pCa);
+
+/* ---------- Fig. 1 canvas ---------- */
+const cv = $('sarc'), ctx = cv.getContext('2d');
+const HC = 212, ROW = 16, TOP = 32;
+const rowY = r => TOP + (r + 3) * ROW;
+let W = 600, ppu = 140, heads = [], sites = [];
+let animating = false, visible = true, raf = 0;
+
+function sizeCanvas() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  W = Math.max(280, cv.clientWidth || 600);
+  cv.width = Math.round(W * dpr); cv.height = Math.round(HC * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ppu = (W - 28) / 4.0;
+  buildHeads();
+}
+function buildHeads() {
+  const rnd = mulberry32(11); heads = []; sites = [];
+  const hs = Math.max(0.043, 6 / ppu);
+  for (const r of [-2, 0, 2]) for (const half of [-1, 1]) for (const side of [-1, 1])
+    for (let a = G.bareHalf + hs / 2; a <= G.thickHalf - 0.01; a += hs)
+      heads.push({ r, half, side, a, u: rnd(), T: 0.5 + 0.45 * rnd(), ph: rnd() });
+  const cs = Math.max(0.0385, 10 / ppu);
+  for (const r of [-3, -1, 1, 3]) for (const half of [-1, 1])
+    for (let s = 0.04; s < G.thinLen; s += cs) sites.push({ r, half, s, u: rnd() });
+}
+function seg(x0, y0, x1, y1, c, w) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); }
+function bracket(xa, xb, y, c, label) {
+  const a = Math.min(xa, xb), b = Math.max(xa, xb);
+  ctx.strokeStyle = c; ctx.lineWidth = 1.2; ctx.beginPath();
+  ctx.moveTo(a, y - 4); ctx.lineTo(a, y); ctx.lineTo(b, y); ctx.lineTo(b, y - 4); ctx.stroke();
+  const w = ctx.measureText(label).width;
+  if (b - a > w + 6) { ctx.fillStyle = c; ctx.fillText(label, (a + b) / 2, y + 14); }
+}
+let HL = null;
+const REGION = new Set(['aband', 'iband', 'hzone', 'overlap']);
+function drawSarc(t) {
+  const g = geometry(st.SL), act = actNow(), cx = W / 2, X = u => cx + u * ppu;
+  const yTop = rowY(-3) - 8, yBot = rowY(3) + 8;
+  const dim = REGION.has(HL) ? 0.3 : 0.12;
+  const A = p => (!HL || HL === p) ? 1 : dim;
+  ctx.clearRect(0, 0, W, HC); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  const shade = (xa, xb, c, a) => { ctx.globalAlpha = a; ctx.fillStyle = c; ctx.fillRect(Math.min(xa, xb), yTop - 6, Math.abs(xb - xa), yBot - yTop + 12); };
+
+  // band regions, shaded when picked in the key
+  if (HL === 'aband') shade(X(-G.thickHalf), X(G.thickHalf), TOK.myosin, 0.16);
+  if (HL === 'iband' && g.I > 0.005) { shade(X(-g.zc), X(-G.thickHalf), TOK.actin, 0.16); shade(X(G.thickHalf), X(g.zc), TOK.actin, 0.16); }
+  if (HL === 'hzone' && g.H > 0.005) shade(X(-g.H / 2), X(g.H / 2), TOK.muted, 0.22);
+  // head-bearing overlap zones
+  if (g.ov > 0) {
+    const lo = Math.max(G.bareHalf, g.tip), hi = Math.min(G.thickHalf, g.zFace);
+    const a = HL === 'overlap' ? 0.24 : (HL ? 0.03 : 0.07);
+    for (const h of [-1, 1]) shade(X(h * lo), X(h * hi), TOK.myosin, a);
+  }
+  // neighboring sarcomeres, faded
+  ctx.globalAlpha = HL === 'neighbors' ? 0.75 : (HL ? 0.06 : 0.25);
+  for (const h of [-1, 1]) {
+    for (const r of [-2, 0, 2]) seg(X(h * st.SL - G.thickHalf), rowY(r), X(h * st.SL + G.thickHalf), rowY(r), TOK.myosin, 4.5);
+    for (const r of [-3, -1, 1, 3]) { const y = rowY(r) + (h > 0 ? -3 : 3); seg(X(h * g.zc), y, X(h * (g.zc + G.thinLen)), y, TOK.actin, 1.6); }
+  }
+  // M-line
+  ctx.globalAlpha = A('mline');
+  ctx.setLineDash([3, 4]); seg(cx, yTop - 4, cx, yBot + 4, HL === 'mline' ? TOK.fg : TOK.muted, HL === 'mline' ? 1.5 : 1); ctx.setLineDash([]);
+  // thin filaments
+  ctx.globalAlpha = A('actin');
+  for (const r of [-3, -1, 1, 3]) for (const h of [-1, 1]) {
+    const y = rowY(r) + (h > 0 ? 3 : -3), x0 = X(h * g.zc), x1 = X(h * g.tip);
+    seg(x0, y, x1, y, TOK.actin, 1.4);
+    ctx.fillStyle = TOK.actin;
+    const n = Math.floor(Math.abs(x1 - x0) / 4.5), dir = x1 > x0 ? 1 : -1;
+    for (let k = 0; k <= n; k++) { ctx.beginPath(); ctx.arc(x0 + dir * k * 4.5, y, 1.45, 0, 6.2832); ctx.fill(); }
+  }
+  // Ca2+-bound troponin
+  ctx.globalAlpha = A('tn');
+  if (act > 0.001) {
+    ctx.fillStyle = TOK.ca;
+    for (const s of sites) if (s.u < act) { ctx.beginPath(); ctx.arc(X(s.half * (g.zc - s.s)), rowY(s.r) + (s.half > 0 ? 3 : -3), 2.1, 0, 6.2832); ctx.fill(); }
+  }
+  // titin springs
+  ctx.globalAlpha = A('titin');
+  const gap = g.zFace - G.thickHalf;
+  if (gap > 0.005) {
+    const amp = 3.2 * clamp(1.15 - gap / 1.1, 0.18, 1);
+    ctx.strokeStyle = TOK.titin; ctx.lineWidth = 1.1;
+    for (const r of [-2, 0, 2]) for (const h of [-1, 1]) {
+      const xa = X(h * g.zFace), xb = X(h * G.thickHalf), y = rowY(r), n = 10;
+      ctx.beginPath(); ctx.moveTo(xa, y);
+      for (let k = 1; k < n; k++) ctx.lineTo(lerp(xa, xb, k / n), y + (k % 2 ? amp : -amp));
+      ctx.lineTo(xb, y); ctx.stroke();
+    }
+  }
+  // myosin heads
+  const aH = A('heads'); ctx.globalAlpha = aH;
+  for (const hd of heads) {
+    const yT = rowY(hd.r), sg = hd.side, yA = rowY(hd.r + sg) + (hd.half > 0 ? 3 : -3), xb = X(hd.half * hd.a);
+    const inSpan = hd.a >= g.tip - 1e-6;
+    let att = false, s = 0.5;
+    if (inSpan && hd.u < act) {
+      if (!animating) att = hd.ph < 0.45;
+      else { const ph = ((t / 1000) / hd.T + hd.ph) % 1; if (ph < 0.42) { att = true; s = ph / 0.42; } }
+    }
+    const y0 = yT + sg * 2.6;
+    if (att) {
+      seg(xb, y0, xb + hd.half * lerp(4.5, -3, s), yA - sg * 1.6, TOK.myosin, 1.5);
+    } else {
+      const L = Math.abs(yA - yT) * 0.42;
+      ctx.globalAlpha = 0.5 * aH; seg(xb, y0, xb + hd.half * L * 0.55, y0 + sg * L * 0.8, TOK.myosin, 1.2); ctx.globalAlpha = aH;
+    }
+  }
+  // thick filaments
+  ctx.globalAlpha = A('myosin');
+  for (const r of [-2, 0, 2]) {
+    seg(X(-G.thickHalf), rowY(r), X(G.thickHalf), rowY(r), TOK.myosin, 4.5);
+    if (g.collide) for (const h of [-1, 1]) seg(X(h * g.zFace), rowY(r), X(h * G.thickHalf), rowY(r), TOK.ca, 4.5);
+  }
+  // Z-discs
+  ctx.globalAlpha = A('z');
+  ctx.strokeStyle = TOK.fg; ctx.lineWidth = 2;
+  for (const h of [-1, 1]) {
+    const x = X(h * g.zc); ctx.beginPath(); let k = 0;
+    for (let y = yTop - 6; y <= yBot + 6; y += 6, k++) { const xx = x + (k % 2 ? 2.5 : -2.5); if (k === 0) ctx.moveTo(xx, y); else ctx.lineTo(xx, y); }
+    ctx.stroke();
+  }
+  // labels and band brackets
+  ctx.font = '11px "IBM Plex Mono", ui-monospace, Menlo, monospace';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = TOK.muted;
+  ctx.globalAlpha = A('z'); ctx.fillText('Z', X(-g.zc), 13); ctx.fillText('Z', X(g.zc), 13);
+  ctx.globalAlpha = A('mline'); ctx.fillText('M', cx, 13);
+  const yb = yBot + 16;
+  ctx.globalAlpha = A('aband'); bracket(X(-G.thickHalf), X(G.thickHalf), yb, TOK.myosin, 'A band');
+  ctx.globalAlpha = A('iband');
+  if (g.I > 0.005) { bracket(X(-g.zc), X(-G.thickHalf), yb, TOK.actin, '½ I'); bracket(X(G.thickHalf), X(g.zc), yb, TOK.actin, '½ I'); }
+  ctx.globalAlpha = A('hzone');
+  if (g.H > 0.005) bracket(X(-g.H / 2), X(g.H / 2), yb + 30, TOK.muted, 'H');
+  // say so when the picked part is absent at this length
+  let msg = '';
+  if (HL === 'hzone' && g.H <= 0.005) msg = 'No H zone below 2.05 µm';
+  else if (HL === 'iband' && g.I <= 0.005) msg = 'No I band below 1.6 µm';
+  else if (HL === 'overlap' && g.ov <= 0) msg = 'No overlap above 3.65 µm';
+  else if ((HL === 'tn' || HL === 'heads') && act < 0.01) msg = 'Relaxed: no Ca²⁺ bound, heads detached';
+  if (msg) { ctx.globalAlpha = 1; ctx.textAlign = 'left'; ctx.fillStyle = TOK.fg; ctx.fillText(msg, 8, HC - 8); }
+  ctx.globalAlpha = 1;
+}
+
+/* key: point at or tap an entry to pick that part out; click pins it */
+function wireKey(btns, apply) {
+  let pinned = null;
+  btns.forEach(b => {
+    const p = b.dataset.part;
+    b.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') apply(p); });
+    b.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') apply(pinned); });
+    b.addEventListener('focus', () => apply(p));
+    b.addEventListener('blur', () => apply(pinned));
+    b.addEventListener('click', () => {
+      pinned = pinned === p ? null : p;
+      btns.forEach(k => k.setAttribute('aria-pressed', String(k.dataset.part === pinned)));
+      apply(pinned);
+    });
+  });
+}
+const sarcKeys = document.querySelectorAll('#sarcKey .key-item');
+wireKey(sarcKeys, p => { HL = p; sarcKeys.forEach(b => b.classList.toggle('on', b.dataset.part === p)); if (!animating) drawSarc(0); });
+function loop(t) { drawSarc(t); raf = requestAnimationFrame(loop); }
+function startStop() {
+  const want = !RM.matches && visible;
+  if (want && !animating) { animating = true; raf = requestAnimationFrame(loop); }
+  else if (!want && animating) { animating = false; cancelAnimationFrame(raf); drawSarc(0); }
+}
+function requestDraw() { if (!animating) drawSarc(0); }
+
+/* ---------- Fig. 1 readouts + plot ---------- */
+const ro = { sl: $('roSL'), a: $('roA'), i: $('roI'), h: $('roH'), ov: $('roOv'), dbl: $('roDbl'), p50: $('roP50'), act: $('roAct'), fa: $('roFa'), fp: $('roFp') };
+function statusText(SL) {
+  let s;
+  if (SL >= 3.65) s = 'No active filament overlap. The illustration shows only passive tension at this length.';
+  else if (SL >= 2.25) s = 'Illustrative descending limb. Fewer heads can contact actin as length increases.';
+  else if (SL >= 2.05) s = 'Idealized plateau. Head-bearing thick filament is fully overlapped by thin filament.';
+  else if (SL >= 1.65) s = 'Ascending limb. Thin filaments cross the M-line and interfere in the opposite half.';
+  else s = 'Steep ascending limb. The thick filaments are pressing on the Z-discs.';
+  if (st.mode === 'cardiac') {
+    if (SL >= 1.8 && SL <= 2.3) s += ' This lies within the representative ventricular working range.';
+    else if (SL > 2.4) s += ' This is outside the usual healthy working range; interpret as a conceptual extrapolation.';
+  } else if (!st.tet) s += ' No active skeletal force is plotted in relaxed mode.';
+  return s;
+}
+const lt = $('ltPlot');
+const P = { x0: 1.2, x1: 3.8, y0: 0, y1: 1.4, W: 640, H: 300, ml: 44, mr: 12, mt: 30, mb: 40 };
+const px = x => P.ml + (x - P.x0) / (P.x1 - P.x0) * (P.W - P.ml - P.mr);
+const py = y => P.H - P.mb - (y - P.y0) / (P.y1 - P.y0) * (P.H - P.mt - P.mb);
+function pathOf(fn, X0, X1, xm, ym, ymax, n) {
+  let d = '';
+  for (let i = 0; i <= n; i++) {
+    const x = X0 + (X1 - X0) * i / n; let y = fn(x); const over = y > ymax; if (over) y = ymax;
+    d += (i ? 'L' : 'M') + xm(x).toFixed(1) + ',' + ym(y).toFixed(1);
+    if (over) break;
+  }
+  return d;
+}
+const mk = {};
+function renderLT() {
+  P.W = Math.max(300, Math.round(lt.clientWidth || 640)); P.H = P.W < 480 ? 260 : 300;
+  lt.setAttribute('viewBox', `0 0 ${P.W} ${P.H}`); lt.textContent = '';
+  const card = st.mode === 'cardiac';
+  if (card) {
+    S('rect', { class: 'bandrect', x: px(1.8), y: P.mt, width: px(2.3) - px(1.8), height: py(0) - P.mt }, lt);
+    T('text', { class: 'lbl', x: px(2.05), y: P.mt - 10, 'text-anchor': 'middle' }, lt, 'in-situ cardiac');
+  }
+  for (const v of [0.5, 1.0]) S('line', { class: 'gridl', x1: P.ml, x2: P.W - P.mr, y1: py(v), y2: py(v) }, lt);
+  const ax = S('g', { class: 'ax' }, lt);
+  S('line', { x1: P.ml, x2: P.W - P.mr, y1: py(0), y2: py(0) }, ax);
+  for (const v of [0, 0.5, 1.0]) T('text', { x: P.ml - 8, y: py(v) + 4, 'text-anchor': 'end' }, ax, v.toFixed(1));
+  for (let x = 1.5; x < 3.51; x += 0.5) {
+    S('line', { x1: px(x), x2: px(x), y1: py(0), y2: py(0) + 5 }, ax);
+    T('text', { x: px(x), y: py(0) + 18, 'text-anchor': 'middle' }, ax, x.toFixed(1));
+  }
+  T('text', { x: (P.ml + P.W - P.mr) / 2, y: P.H - 4, 'text-anchor': 'middle' }, ax, 'sarcomere length (µm)');
+  T('text', { x: P.ml - 8, y: P.mt - 10, 'text-anchor': 'end' }, ax, 'F/F₀');
+  if (!card) {
+    let last = -1e9;
+    for (const b of [1.27, 1.65, 2.05, 2.25, 3.65]) {
+      S('line', { class: 'bpl', x1: px(b), x2: px(b), y1: P.mt, y2: py(0) }, lt);
+      if (px(b) - last > 34) { T('text', { class: 'lbl', x: px(b), y: P.mt - 10, 'text-anchor': 'middle' }, lt, b.toFixed(2)); last = px(b); }
+    }
+  }
+  const n = Math.round(P.W);
+  if (card) S('path', { class: 'c-sat', d: pathOf(fGeom, P.x0, P.x1, px, py, P.y1, n) }, lt);
+  S('path', { class: 'c-passive', d: pathOf(x => passive(x, st.mode), P.x0, P.x1, px, py, P.y1, n) }, lt);
+  S('path', { class: 'c-active' + (actOn() ? '' : ' off'), d: pathOf(actCurve, P.x0, P.x1, px, py, P.y1, n) }, lt);
+  if (actOn()) S('path', { class: 'c-total', d: pathOf(x => actCurve(x) + passive(x, st.mode), P.x0, P.x1, px, py, P.y1, n) }, lt);
+  mk.g = S('g', {}, lt);
+  mk.l = S('line', { class: 'mk-line', y1: P.mt, y2: py(0) }, mk.g);
+  mk.p = S('circle', { class: 'dot-p', r: 4.5 }, mk.g);
+  mk.t = S('circle', { class: 'dot-t', r: 4 }, mk.g);
+  mk.a = S('circle', { class: 'dot-a', r: 5 }, mk.g);
+  updateA();
+}
+function placeMarker(fa, fp) {
+  if (!mk.g) return;
+  const x = px(st.SL);
+  mk.l.setAttribute('x1', x); mk.l.setAttribute('x2', x);
+  const put = (c, y, show) => { c.setAttribute('cx', x); c.setAttribute('cy', py(Math.min(y, P.y1))); c.style.visibility = (show && y <= P.y1) ? 'visible' : 'hidden'; };
+  put(mk.p, fp, true); put(mk.t, fa + fp, actOn()); put(mk.a, fa, actOn());
+}
+function updateA() {
+  const g = geometry(st.SL), act = actNow(), fa = fGeom(st.SL) * act, fp = passive(st.SL, st.mode);
+  $('slOut').textContent = st.SL.toFixed(2) + ' µm';
+  ro.sl.textContent = st.SL.toFixed(2) + ' µm';
+  ro.a.textContent = '1.60 µm';
+  ro.i.textContent = g.I.toFixed(2) + ' µm';
+  ro.h.textContent = g.H.toFixed(2) + ' µm';
+  ro.ov.textContent = g.ov.toFixed(2) + ' µm · ' + Math.round(100 * g.ov / G.maxOv) + '%';
+  ro.dbl.textContent = g.dbl > 0 ? g.dbl.toFixed(2) + ' µm' : 'none';
+  ro.p50.textContent = pCa50(st.SL).toFixed(2);
+  ro.act.textContent = act.toFixed(2);
+  ro.fa.textContent = fa.toFixed(2);
+  ro.fp.textContent = fp > 9.99 ? '> 10' : fp.toFixed(2);
+  document.querySelectorAll('.card-only').forEach(e => { e.hidden = st.mode !== 'cardiac'; });
+  $('status').textContent = statusText(st.SL);
+  cv.setAttribute('aria-label', `Sarcomere at ${st.SL.toFixed(2)} µm: A band 1.60 µm, I band ${g.I.toFixed(2)} µm, H zone ${g.H.toFixed(2)} µm, overlap ${Math.round(100 * g.ov / G.maxOv)}% of maximum.`);
+  placeMarker(fa, fp);
+}
+const sl = $('sl');
+function setSL(v) { st.SL = Math.round(clamp(v, 1.30, 3.80) * 100) / 100; sl.value = st.SL; updateA(); requestDraw(); }
+sl.addEventListener('input', () => setSL(+sl.value));
+let dragging = false;
+function slFromEvent(e) { const r = lt.getBoundingClientRect(); const xv = (e.clientX - r.left) / r.width * P.W; return P.x0 + (xv - P.ml) / (P.W - P.ml - P.mr) * (P.x1 - P.x0); }
+lt.addEventListener('pointerdown', e => { dragging = true; try { lt.setPointerCapture(e.pointerId); } catch (_) {} setSL(slFromEvent(e)); });
+lt.addEventListener('pointermove', e => { if (dragging) setSL(slFromEvent(e)); });
+lt.addEventListener('pointerup', () => { dragging = false; });
+lt.addEventListener('pointercancel', () => { dragging = false; });
+document.querySelectorAll('input[name=mode]').forEach(r => r.addEventListener('change', () => {
+  st.mode = r.value; $('skelAct').hidden = st.mode !== 'skeletal'; $('cardAct').hidden = st.mode !== 'cardiac';
+  renderLT(); requestDraw();
+}));
+document.querySelectorAll('input[name=act]').forEach(r => r.addEventListener('change', () => { st.tet = r.value === '1'; renderLT(); requestDraw(); }));
+const pca = $('pca');
+function pcaText() { return `pCa ${st.pCa.toFixed(2)} · ${Math.pow(10, 6 - st.pCa).toPrecision(3)} µM`; }
+pca.addEventListener('input', () => { st.pCa = -(+pca.value); $('pcaOut').textContent = pcaText(); renderLT(); requestDraw(); });
+
+/* ---------- Fig. 2 cross-bridge cycle ---------- */
+const mol = $('xbMol'), ring = $('xbRing');
+const LEV = 76, J0 = { x: 262, y: 159 }, DROP = 18;
+const POSE = [{ th: -25, d: 0 }, { th: -25, d: DROP }, { th: 25, d: DROP }, { th: 25, d: 0 }, { th: -25, d: 0 }];
+const NUC = ['', 'ATP', 'ADP·Pi', 'ADP·Pi', 'ADP'];
+const SHORT = ['A·M', 'M·ATP', 'M·ADP·Pi', 'A·M·ADP·Pi', 'A·M·ADP'];
+const TRANS = ['+ ATP', 'hydrolysis', 'binds actin', '− Pi · stroke', '− ADP'];
+const STROKE = LEV * (Math.sin(-25 * D2R) - Math.sin(25 * D2R));
+const XS = [
+  { name: 'Rigor', chem: 'A·M · empty pocket',
+    text: 'The head is strongly bound with the lever arm at the end of its stroke and nothing in the nucleotide pocket. At millimolar ATP this state lasts well under a millisecond. When ATP is unavailable, strongly bound actomyosin can persist, contributing to rigor mortis.',
+    note: 'Next: ATP binds and opens the actin-binding cleft.' },
+  { name: 'Detached', chem: 'M·ATP',
+    text: 'ATP binding cuts the head’s affinity for actin by orders of magnitude and it lets go. Every cycle needs ATP to end, which is why relaxation depends on ATP as much as contraction does.',
+    note: 'Next: the head hydrolyzes ATP.' },
+  { name: 'Primed', chem: 'M·ADP·Pi',
+    text: 'Hydrolysis on the head drives the recovery stroke, cocking the lever arm. The products stay bound, so the free energy is held in the head’s conformation. Thick-filament regulation acts here: primed heads can fold back onto the backbone in the interacting-heads motif, the super-relaxed state, where ATP turnover is roughly ten times slower.',
+    note: 'Inhibitors that favor less-available myosin states illustrate how thick-filament regulation can change contractility.' },
+  { name: 'Bound, before the stroke', chem: 'A·M·ADP·Pi',
+    text: 'The primed head binds actin, weakly at first and then strongly, but only where tropomyosin is out of the way. Ca²⁺ on troponin C moves tropomyosin from the blocked to the closed position, and strongly bound heads push it into the open position, recruiting their neighbors. That cooperativity is why force rises so steeply with [Ca²⁺], with Hill coefficients of roughly 2–7 in skinned cardiac preparations.',
+    note: 'Next: phosphate release, coupled to the power stroke.' },
+  { name: 'Power stroke', chem: 'A·M·ADP',
+    text: 'Phosphate release is coupled to the lever-arm swing, which moves the thin filament toward the M-line by roughly 5–10 nm and develops a few piconewtons per head. Raised [Pi] pushes this step backward, one reason force falls within seconds of ischemia.',
+    note: 'Next: ADP release returns the head to rigor; its rate largely sets maximum shortening velocity. Force also depends on load, ATP supply and the kinetics of phosphate and ADP release; this five-state cycle omits these coupled rates.' }
+];
+const XB = { i: 0, ax: 0, busy: false, playing: false, ca: true, timer: 0 };
+
+T('text', { class: 'lbl big', x: 10, y: 24 }, mol, 'thin filament: actin, tropomyosin, troponin');
+const aG = S('g', {}, mol);
+for (let k = 0; k < 64; k++) {
+  S('circle', { class: 'xb-bead', cx: k * 18, cy: 50, r: 8.5, 'data-part': 'actin' }, aG);
+  S('circle', { class: 'xb-bead b2', cx: k * 18 + 9, cy: 64, r: 8.5, 'data-part': 'actin' }, aG);
+}
+const tmG = S('g', { class: 'tm' }, aG);
+let tmd = 'M-20,75';
+for (let x = -20, k = 0; x < 1160; x += 63, k++) tmd += ` Q${x + 31.5},${k % 2 ? 79 : 71} ${x + 63},75`;
+S('path', { d: tmd, 'data-part': 'tm' }, tmG);
+const tnEls = [];
+for (let x = 40; x < 1150; x += 126) tnEls.push(S('circle', { class: 'xb-tn ca', cx: x, cy: 76, r: 5.5, 'data-part': 'tn' }, tmG));
+const slideLbl = T('text', { class: 'lbl big', x: 10, y: 120 }, mol, '← thin filament slides toward the M-line');
+const pocketLbl = T('text', { class: 'lbl big', x: 510, y: 120, 'text-anchor': 'end', 'data-part': 'pocket' }, mol, 'pocket: empty');
+S('rect', { class: 'xb-thick', x: -10, y: 200, width: 540, height: 12, rx: 6, 'data-part': 'backbone' }, mol);
+for (const x of [60, 120, 410, 470]) S('ellipse', { class: 'xb-ghost', cx: x, cy: 186, rx: 7, ry: 12, transform: `rotate(-35 ${x} 186)`, 'data-part': 'parked' }, mol);
+T('text', { class: 'lbl big', x: 10, y: 230 }, mol, 'thick filament: myosin II');
+const hG = S('g', {}, mol);
+const s2 = S('path', { class: 'xb-s2', 'data-part': 'neck' }, hG);
+const lev = S('line', { class: 'xb-lever', 'data-part': 'lever' }, hG);
+const mot = S('ellipse', { class: 'xb-motor', rx: 14, ry: 20, 'data-part': 'motor' }, hG);
+const pocket = S('circle', { class: 'xb-pocket', r: 4, 'data-part': 'pocket' }, hG);
+const part = S('g', { class: 'xb-part', opacity: 0 }, mol);
+S('circle', { r: 6 }, part);
+const partT = T('text', { x: 10, y: 4 }, part, '');
+
+function placeHead(th, dd) {
+  const r = th * D2R, dx = Math.sin(r), dy = -Math.cos(r);
+  const Jx = J0.x, Jy = J0.y + dd, Cx = Jx + 56 * dx, Cy = Jy + 56 * dy, Mx = Jx + LEV * dx, My = Jy + LEV * dy;
+  s2.setAttribute('d', `M196,203 Q232,200 ${Jx.toFixed(1)},${Jy.toFixed(1)}`);
+  lev.setAttribute('x1', Jx); lev.setAttribute('y1', Jy.toFixed(1)); lev.setAttribute('x2', Cx.toFixed(1)); lev.setAttribute('y2', Cy.toFixed(1));
+  mot.setAttribute('cx', Mx.toFixed(1)); mot.setAttribute('cy', My.toFixed(1));
+  mot.setAttribute('transform', `rotate(${th.toFixed(2)} ${Mx.toFixed(1)} ${My.toFixed(1)})`);
+  pocket.setAttribute('cx', Mx.toFixed(1)); pocket.setAttribute('cy', My.toFixed(1));
+  return { Mx, My };
+}
+function setNuc(n) { pocketLbl.textContent = 'pocket: ' + (n || 'empty'); pocket.style.visibility = n ? 'visible' : 'hidden'; }
+function setActin(ax) { const off = ((ax % 252) + 252) % 252 - 252; aG.setAttribute('transform', `translate(${off.toFixed(2)},0)`); }
+function particle(kind, p, Mx, My) {
+  if (!kind) { part.setAttribute('opacity', 0); return; }
+  let x, y, o;
+  if (kind === 'ATP') { x = lerp(Mx + 95, Mx, p); y = lerp(My + 55, My, p); o = p < .15 ? p / .15 : (p > .85 ? 1 - (p - .85) / .15 : 1); }
+  else { x = lerp(Mx, Mx + 95, p); y = lerp(My, My + 55, p); o = p < .7 ? 1 : 1 - (p - .7) / .3; }
+  part.setAttribute('transform', `translate(${x.toFixed(1)},${y.toFixed(1)})`);
+  part.setAttribute('opacity', o.toFixed(2)); partT.textContent = kind;
+}
+function tween(dur, fn, done) {
+  if (dur <= 0) { fn(1); done(); return; }
+  const t0 = performance.now();
+  const f = now => { const p = Math.min(1, (now - t0) / dur); fn(p); if (p < 1) requestAnimationFrame(f); else done(); };
+  requestAnimationFrame(f);
+}
+
+/* ring */
+const defs = S('defs', {}, ring);
+const mkr = S('marker', { id: 'xbArr', viewBox: '0 0 8 8', refX: 6, refY: 4, markerWidth: 7, markerHeight: 7, orient: 'auto-start-reverse' }, defs);
+S('path', { class: 'ring-arrow', d: 'M0,0 L8,4 L0,8 z' }, mkr);
+const RC = 150, RR = 104, ang = i => (-90 + i * 72) * D2R;
+for (let i = 0; i < 5; i++) {
+  const a0 = ang(i) + 0.32, a1 = ang(i + 1) - 0.32;
+  S('path', { class: 'ring-arc', d: `M${(RC + RR * Math.cos(a0)).toFixed(1)},${(RC + RR * Math.sin(a0)).toFixed(1)} A${RR},${RR} 0 0 1 ${(RC + RR * Math.cos(a1)).toFixed(1)},${(RC + RR * Math.sin(a1)).toFixed(1)}`, 'marker-end': 'url(#xbArr)' }, ring);
+  const am = ang(i) + 36 * D2R;
+  T('text', { class: 'tr-lbl', x: (RC + 60 * Math.cos(am)).toFixed(1), y: (RC + 60 * Math.sin(am) + 3).toFixed(1), 'text-anchor': 'middle' }, ring, TRANS[i]);
+}
+T('text', { class: 'ring-mid', x: RC, y: RC + 5, 'text-anchor': 'middle' }, ring, '1 ATP per cycle');
+const pills = SHORT.map((label, i) => {
+  const g = S('g', { class: 'pill', tabindex: 0, role: 'button', 'aria-label': `${XS[i].name}, ${label}`, transform: `translate(${(RC + RR * Math.cos(ang(i))).toFixed(1)},${(RC + RR * Math.sin(ang(i))).toFixed(1)})` }, ring);
+  const w = label.length * 6.8 + 18;
+  S('rect', { x: -w / 2, y: -12, width: w, height: 24, rx: 12 }, g);
+  T('text', { x: 0, y: 4, 'text-anchor': 'middle' }, g, label);
+  const go = () => jumpTo(i);
+  g.addEventListener('click', go);
+  g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+  return g;
+});
+
+function renderDesc(blocked) {
+  pills.forEach((p, k) => p.classList.toggle('on', k === XB.i));
+  if (blocked) {
+    $('xbChem').textContent = 'M·ADP·Pi · no Ca²⁺';
+    $('xbName').textContent = 'Held at the primed state';
+    $('xbText').textContent = 'Without Ca²⁺ on troponin, tropomyosin covers the myosin-binding sites. The primed head cannot bind strongly; it waits, or folds back into the super-relaxed state. Turn Ca²⁺ back on to continue.';
+    $('xbNote').textContent = '';
+    return;
+  }
+  const s = XS[XB.i];
+  $('xbChem').textContent = `State ${XB.i + 1} of 5 · ${s.chem}`;
+  $('xbName').textContent = s.name;
+  $('xbText').textContent = s.text;
+  $('xbNote').textContent = s.note;
+}
+function step() {
+  if (XB.busy) return true;
+  const i = XB.i, j = (i + 1) % 5;
+  if (i === 2 && !XB.ca) { renderDesc(true); return false; }
+  XB.busy = true;
+  const th0 = POSE[i].th, th1 = POSE[j].th, d0 = POSE[i].d, d1 = POSE[j].d;
+  const ax0 = XB.ax, mx0 = J0.x + LEV * Math.sin(th0 * D2R);
+  const kind = ['ATP', null, null, 'Pi', 'ADP'][i];
+  tween(RM.matches ? 0 : 800, p => {
+    const e = ease(p);
+    const { Mx, My } = placeHead(lerp(th0, th1, e), lerp(d0, d1, e));
+    if (i === 3) setActin(ax0 + (Mx - mx0));
+    setNuc(p < .5 ? NUC[i] : NUC[j]);
+    particle(RM.matches ? null : kind, p, Mx, My);
+  }, () => {
+    XB.i = j; if (i === 3) { XB.ax = ax0 + STROKE; setActin(XB.ax); }
+    particle(null); XB.busy = false; renderDesc(false);
+    if (XB.playing) XB.timer = setTimeout(tick, RM.matches ? 1400 : 450);
+  });
+  return true;
+}
+function tick() {
+  if (!XB.playing) return;
+  if (XB.busy) { XB.timer = setTimeout(tick, 200); return; }
+  if (!step()) XB.timer = setTimeout(tick, 700);
+}
+function jumpTo(k) {
+  if (XB.busy) return;
+  if (!XB.ca && k === 3) { XB.i = 2; placeHead(POSE[2].th, POSE[2].d); setNuc(NUC[2]); renderDesc(true); return; }
+  XB.i = k; placeHead(POSE[k].th, POSE[k].d); setNuc(NUC[k]); renderDesc(false);
+}
+$('xbStep').addEventListener('click', () => { step(); });
+$('xbPlay').addEventListener('click', e => {
+  XB.playing = !XB.playing; e.currentTarget.textContent = XB.playing ? 'Pause' : 'Play';
+  e.currentTarget.setAttribute('aria-pressed', String(XB.playing));
+  clearTimeout(XB.timer); if (XB.playing) tick();
+});
+$('xbCa').addEventListener('change', e => {
+  XB.ca = e.currentTarget.checked;
+  tmG.style.transform = XB.ca ? 'translateY(-13px)' : 'translateY(0px)';
+  tnEls.forEach(t => t.classList.toggle('ca', XB.ca));
+  if (XB.i === 2) renderDesc(!XB.ca);
+});
+tmG.style.transform = 'translateY(-13px)';
+placeHead(POSE[0].th, POSE[0].d); setNuc(NUC[0]); setActin(0); renderDesc(false);
+const xbKeys = document.querySelectorAll('#xbKey .key-item');
+const xbParts = mol.querySelectorAll('[data-part]');
+wireKey(xbKeys, p => {
+  xbParts.forEach(el => el.classList.toggle('dimmed', !!p && el.getAttribute('data-part') !== p));
+  xbKeys.forEach(b => b.classList.toggle('on', b.dataset.part === p));
+});
+
+/* ---------- Fig. 3 force–velocity ---------- */
+const fv = $('fvPlot');
+const Q = { W: 640, H: 290, ml: 44, mr: 50, mt: 26, mb: 42 };
+const qx = f => Q.ml + f * (Q.W - Q.ml - Q.mr);
+const qv = v => Q.H - Q.mb - v * (Q.H - Q.mt - Q.mb);
+const qp = p => qv(p / 0.3);
+const fvst = { f: 0.30, a: 0.25, lin: false };
+const hillV = (f, a) => a * (1 - f) / (f + a);
+const fmk = {};
+function renderFV() {
+  Q.W = Math.max(300, Math.round(fv.clientWidth || 640)); Q.H = Q.W < 480 ? 250 : 290;
+  fv.setAttribute('viewBox', `0 0 ${Q.W} ${Q.H}`); fv.textContent = '';
+  for (const v of [0.5, 1]) S('line', { class: 'gridl', x1: Q.ml, x2: Q.W - Q.mr, y1: qv(v), y2: qv(v) }, fv);
+  const ax = S('g', { class: 'ax' }, fv);
+  S('line', { x1: Q.ml, x2: Q.W - Q.mr, y1: qv(0), y2: qv(0) }, ax);
+  for (const v of [0, 0.5, 1]) T('text', { x: Q.ml - 8, y: qv(v) + 4, 'text-anchor': 'end' }, ax, v.toFixed(1));
+  for (const p of [0, 0.1, 0.2, 0.3]) T('text', { class: 'pw', x: Q.W - Q.mr + 8, y: qp(p) + 4 }, ax, p.toFixed(1));
+  const xt = Q.W < 480 ? [0, 0.5, 1] : [0, 0.25, 0.5, 0.75, 1];
+  for (const f of xt) { S('line', { x1: qx(f), x2: qx(f), y1: qv(0), y2: qv(0) + 5 }, ax); T('text', { x: qx(f), y: qv(0) + 18, 'text-anchor': 'middle' }, ax, f.toFixed(2)); }
+  T('text', { x: (Q.ml + Q.W - Q.mr) / 2, y: Q.H - 4, 'text-anchor': 'middle' }, ax, 'load F/F₀');
+  T('text', { x: Q.ml - 8, y: Q.mt - 12, 'text-anchor': 'end' }, ax, 'v/vₘₐₓ');
+  T('text', { class: 'pw', x: Q.W - Q.mr + 8, y: Q.mt - 12 }, ax, 'P');
+  const n = Math.round(Q.W / 2);
+  const pth = (fn, ym) => { let d = ''; for (let i = 0; i <= n; i++) { const f = i / n; d += (i ? 'L' : 'M') + qx(f).toFixed(1) + ',' + ym(fn(f)).toFixed(1); } return d; };
+  if (fvst.lin) { S('path', { class: 'c-lin', d: pth(f => 1 - f, qv) }, fv); S('path', { class: 'c-linp', d: pth(f => f * (1 - f), qp) }, fv); }
+  S('path', { class: 'c-active', d: pth(f => hillV(f, fvst.a), qv) }, fv);
+  S('path', { class: 'c-power', d: pth(f => f * hillV(f, fvst.a), qp) }, fv);
+  fmk.l = S('line', { class: 'mk-line', y1: Q.mt, y2: qv(0) }, fv);
+  fmk.p = S('circle', { class: 'dot-pw', r: 5 }, fv);
+  fmk.v = S('circle', { class: 'dot-a', r: 5 }, fv);
+  updateFV();
+}
+function updateFV() {
+  const f = fvst.f, a = fvst.a, v = hillV(f, a), Pw = f * v, fs = Math.sqrt(a * a + a) - a, Ps = fs * hillV(fs, a);
+  if (fmk.l) {
+    fmk.l.setAttribute('x1', qx(f)); fmk.l.setAttribute('x2', qx(f));
+    fmk.v.setAttribute('cx', qx(f)); fmk.v.setAttribute('cy', qv(v));
+    fmk.p.setAttribute('cx', qx(f)); fmk.p.setAttribute('cy', qp(Pw));
+  }
+  $('fvLoadOut').textContent = f.toFixed(2); $('fvAOut').textContent = a.toFixed(2);
+  $('fvV').textContent = v.toFixed(3); $('fvP').textContent = Pw.toFixed(3);
+  $('fvFs').textContent = fs.toFixed(2); $('fvPs').textContent = Ps.toFixed(3);
+  $('fvLV').textContent = (1 - f).toFixed(3); $('fvLP').textContent = (f * (1 - f)).toFixed(3);
+  document.querySelectorAll('.lin-only').forEach(e => { e.hidden = !fvst.lin; });
+}
+$('fvLoad').addEventListener('input', e => { fvst.f = +e.currentTarget.value; updateFV(); });
+$('fvA').addEventListener('input', e => { fvst.a = +e.currentTarget.value; renderFV(); });
+$('fvLin').addEventListener('change', e => { fvst.lin = e.currentTarget.checked; renderFV(); });
+
+/* ---------- Fig. 4 operating point ---------- */
+const op = $('opPlot');
+const O = { x0: 1.70, x1: 2.40, y1: 3, W: 640, H: 250, ml: 44, mr: 14, mt: 26, mb: 42 };
+const LSE = 0.04, LSI0 = 1.51;
+const gAct = Ls => { const x = Ls - LSE - LSI0; return x <= 0 ? 0 : Math.tanh(4 * x * x) * x; };
+const G0 = gAct(2.0);
+const ox = x => O.ml + (x - O.x0) / (O.x1 - O.x0) * (O.W - O.ml - O.mr);
+const oy = y => O.H - O.mb - y / O.y1 * (O.H - O.mt - O.mb);
+const omk = {}; let opLs = 2.00;
+function renderOP() {
+  O.W = Math.max(300, Math.round(op.clientWidth || 640)); O.H = O.W < 480 ? 230 : 250;
+  op.setAttribute('viewBox', `0 0 ${O.W} ${O.H}`); op.textContent = '';
+  const lo = 2.0 * Math.sqrt(1 / 1.1), hi = 2.0 * Math.sqrt(1 / 0.9);
+  S('rect', { class: 'bandrect', x: ox(lo), y: O.mt, width: ox(hi) - ox(lo), height: oy(0) - O.mt }, op);
+  T('text', { class: 'lbl', x: ox(2.0), y: O.mt - 10, 'text-anchor': 'middle' }, op, 'Am,ref ±10%');
+  for (const v of [2, 3]) S('line', { class: 'gridl', x1: O.ml, x2: O.W - O.mr, y1: oy(v), y2: oy(v) }, op);
+  S('line', { class: 'refl', x1: O.ml, x2: O.W - O.mr, y1: oy(1), y2: oy(1) }, op);
+  const ax = S('g', { class: 'ax' }, op);
+  S('line', { x1: O.ml, x2: O.W - O.mr, y1: oy(0), y2: oy(0) }, ax);
+  for (const v of [0, 1, 2, 3]) T('text', { x: O.ml - 8, y: oy(v) + 4, 'text-anchor': 'end' }, ax, '×' + v);
+  const stepX = O.W < 480 ? 0.2 : 0.1;
+  for (let x = 1.70; x < 2.401; x += stepX) { S('line', { x1: ox(x), x2: ox(x), y1: oy(0), y2: oy(0) + 5 }, ax); T('text', { x: ox(x), y: oy(0) + 18, 'text-anchor': 'middle' }, ax, x.toFixed(1)); }
+  T('text', { x: (O.ml + O.W - O.mr) / 2, y: O.H - 4, 'text-anchor': 'middle' }, ax, 'Ls at onset of contraction (µm)');
+  let d = ''; const n = Math.round(O.W / 2);
+  for (let i = 0; i <= n; i++) { const x = O.x0 + (O.x1 - O.x0) * i / n; d += (i ? 'L' : 'M') + ox(x).toFixed(1) + ',' + oy(Math.min(O.y1, gAct(x) / G0)).toFixed(1); }
+  S('path', { class: 'c-active', d }, op);
+  omk.l = S('line', { class: 'mk-line', y1: O.mt, y2: oy(0) }, op);
+  omk.d = S('circle', { class: 'dot-a', r: 5 }, op);
+  updateOP();
+}
+function updateOP() {
+  const Lsi = opLs - LSE, x = Lsi - LSI0, CL = x > 0 ? Math.tanh(4 * x * x) : 0, r = gAct(opLs) / G0;
+  if (omk.l) {
+    omk.l.setAttribute('x1', ox(opLs)); omk.l.setAttribute('x2', ox(opLs));
+    omk.d.setAttribute('cx', ox(opLs)); omk.d.setAttribute('cy', oy(Math.min(O.y1, r)));
+  }
+  $('opLsOut').textContent = opLs.toFixed(2) + ' µm';
+  $('opAm').textContent = Math.pow(opLs / 2.0, 2).toFixed(3);
+  $('opLsi').textContent = Lsi.toFixed(2) + ' µm';
+  $('opX').textContent = x.toFixed(2) + ' µm';
+  $('opCL').textContent = CL.toFixed(3);
+  $('opR').textContent = '×' + r.toFixed(2);
+}
+$('opLs').addEventListener('input', e => { opLs = +e.currentTarget.value; updateOP(); });
+
+/* ---------- lifecycle ---------- */
+function relayout() { sizeCanvas(); drawSarc(performance.now()); renderLT(); renderFV(); renderOP(); }
+let rq = 0;
+new ResizeObserver(() => { cancelAnimationFrame(rq); rq = requestAnimationFrame(relayout); }).observe(document.querySelector('.wrap'));
+new IntersectionObserver(es => { visible = es[0].isIntersecting; startStop(); }).observe(cv);
+RM.addEventListener('change', startStop);
+const retheme = () => { readTokens(); requestDraw(); };
+const themeButton = $('themeToggle');
+const applyThemeLabel = () => { const dark = document.documentElement.dataset.theme === 'dark' || (!document.documentElement.dataset.theme && window.matchMedia('(prefers-color-scheme: dark)').matches); themeButton.textContent = dark ? 'Light mode' : 'Dark mode'; };
+applyThemeLabel();
+themeButton.addEventListener('click', () => { const dark = document.documentElement.dataset.theme === 'dark' || (!document.documentElement.dataset.theme && window.matchMedia('(prefers-color-scheme: dark)').matches); const next = dark ? 'light' : 'dark'; document.documentElement.dataset.theme = next; try { localStorage.setItem('museengen-theme', next); } catch (_) {} applyThemeLabel(); });
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { retheme(); applyThemeLabel(); });
+new MutationObserver(retheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(requestDraw);
+relayout();
+startStop();
+})();
+</script>
+</body>
+</html>
