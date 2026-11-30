@@ -486,6 +486,10 @@
   #models { scroll-margin-top: 6rem; }
   @media (min-width: 481px) and (max-width: 720px) { #models { scroll-margin-top: 8rem; } }
   @media (max-width: 480px) { #models { scroll-margin-top: 4.5rem; } }
+
+  .lab-link { display:inline-block; padding:0.6rem 1rem; background:var(--accent); color:var(--paper); border:1px solid var(--accent); border-radius:4px; text-decoration:none; font-family:'DM Sans',sans-serif; font-weight:600; font-size:0.9rem; }
+  .lab-link:hover { text-decoration:underline; text-underline-offset:3px; }
+  .lab-link:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
 </style>
 </head>
 <body>
@@ -494,6 +498,7 @@
   <a href="#" class="wordmark">MuseEnGen</a>
   <ul>
     <li><a href="#models">Models</a></li>
+    <li><a href="/labs/human-body-model/">Lab</a></li>
     <li><a href="#results">Results</a></li>
     <li><a href="#architecture">Architecture</a></li>
     <li><a href="#methodology">Methodology</a></li>
@@ -524,6 +529,14 @@
 <!-- ═══════════════════════════════════════ MODELS ═════════════════════════════════════ -->
 <section id="models" class="wide">
   <h2><span class="section-num">Interactive</span>Interactive Physiological Models</h2>
+  <div class="highlight-box" style="margin-top:1.35rem">
+    <p class="model-note" style="margin-bottom:0.35rem;font-weight:600">EDUCATIONAL LAB &middot; LIVE SIMULATION</p>
+    <h3 style="margin:0 0 0.6rem;font-size:1.15rem">Human Body Model Lab</h3>
+    <p style="margin:0 0 0.8rem">Explore how nine simplified physiological subsystems respond together. Investigate standing, exercise, altitude, blood-volume changes and feedback regulation through a guided tour and ten virtual experiments.</p>
+    <p class="model-note" style="margin-bottom:0.8rem">A live teaching simulator, distinct from the recorded research models below. Not a clinically validated or personalized model. Includes light and dark modes, a body map, organ inspector, waveforms and model behavior checks.</p>
+    <a class="lab-link" href="/labs/human-body-model/">Open the physiology lab &rarr;</a>
+  </div>
+  <h3 style="margin:1.5rem 0 0.5rem">Research organ-model visualizations</h3>
   <p>
     Our organ models, each shown in a browser from one recorded simulation run. You can rotate the
     anatomy, change speed and colouring, and read the waveforms. Each page lists its data sources and the
