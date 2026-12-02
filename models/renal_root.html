@@ -111,7 +111,7 @@ header{z-index:4}
 @media (max-width:560px){.model-header-nav{flex-wrap:wrap}.model-header-nav .eyebrow{flex-basis:100%}#meg-math-guide .mm-main{padding:16px}#meg-math-guide .mm-top{padding:10px 16px}#meg-math-guide h2{font-size:21px}#meg-math-guide{font-size:14px}}
 </style>
 </head>
-<body>
+<body class="dark">
 <canvas id="gl" tabindex="0"></canvas>
 <div id="labels"></div>
 <div id="loading">Loading RENAL root…</div>
@@ -146,7 +146,7 @@ header{z-index:4}
       <label class="tog"><input type="checkbox" id="fluidOn" checked>Tubular fluid</label>
       <label class="tog"><input type="checkbox" id="labelsOn" checked>Labels</label>
       <label class="tog"><input type="checkbox" id="rotateOn">Rotate</label>
-      <label class="tog"><input type="checkbox" id="darkOn">Dark</label>
+      <label class="tog"><input type="checkbox" id="darkOn" checked>Dark</label>
     </div>
   </div>
 </aside>
@@ -301,7 +301,7 @@ const pAl = new Float32Array(NP).fill(1);
 pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3)); pGeo.setAttribute('pcol', new THREE.BufferAttribute(pCol, 3)); pGeo.setAttribute('palpha', new THREE.BufferAttribute(pAl, 1));
 // rimmed points with per-particle alpha: the fill carries lumen osmolality, the rim keeps isotonic (near-white) fluid visible
 const fluidMat = new THREE.ShaderMaterial({
-  uniforms: { size: { value: 0.52 }, scale: { value: 400 }, rim: { value: new THREE.Color(0x2b2522) } },
+  uniforms: { size: { value: 0.52 }, scale: { value: 400 }, rim: { value: new THREE.Color(0x050404) } },
   vertexShader: 'attribute vec3 pcol; attribute float palpha; varying vec3 vC; varying float vA; uniform float size; uniform float scale;' +
     'void main(){ vC = pcol; vA = palpha; vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_PointSize = size * scale / -mv.z; gl_Position = projectionMatrix * mv; }',
   fragmentShader: 'varying vec3 vC; varying float vA; uniform vec3 rim;' +
