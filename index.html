@@ -818,25 +818,27 @@
 <section id="triad">
   <h2><span class="section-num">03</span>The Health Triad</h2>
   <p>
-    The user-facing abstraction is three coupled signals &mdash; Stability, Resilience, and Wear &mdash;
-    dynamically linked through an internal activation signal. This formulation captures something that
-    threshold-based monitoring cannot: a person can appear stable while compensatory effort rises,
-    reserve depletes, and cumulative strain accumulates underneath. The system explicitly models
-    compensation as meaningful physiological information.
+    The Health Triad represents three coupled physiological dimensions &mdash; <strong>Homeostasis</strong>,
+    <strong>Homeostatic Reserve</strong>, and <strong>Allostatic Load</strong> &mdash; dynamically linked
+    through an internal measure of regulatory effort, <em>Allostatic Activation</em> A(t).
+    The framework is designed to distinguish maintenance of physiological set points from the
+    compensatory effort required to maintain them. Homeostasis can be preserved even as regulatory
+    effort increases, reserve declines, and allostatic load accumulates. This is information that
+    threshold-based monitoring of individual physiological variables may miss.
   </p>
 
   <div class="triad-row">
     <div class="triad-card stability">
-      <div class="label">Stability</div>
-      <p>How well the body is maintaining its current regulatory set points. Estimated from innovation sequences across the UKF filter bank &mdash; persistent deviations between predicted and observed states indicate regulatory strain before overt symptoms appear.</p>
+      <div class="label">Homeostasis</div>
+      <p><strong>Stability.</strong> Quantified by homeostatic deviation d(t), the weighted distance between estimated physiological states and individualized regulatory set points. Smaller deviations indicate closer maintenance of homeostasis.</p>
     </div>
     <div class="triad-card resilience">
-      <div class="label">Resilience</div>
-      <p>The remaining capacity to absorb perturbation. Modeled via a nonlinear sigmoid that captures the cliff-edge fragility characteristic of vulnerable physiology: small additional stressors produce disproportionate decline when reserve is low.</p>
+      <div class="label">Homeostatic Reserve</div>
+      <p><strong>Resilience.</strong> The capacity to absorb physiological perturbations and restore homeostasis. A nonlinear sigmoid models how reserve declines with increasing allostatic load, representing the potential for rapid loss of regulatory capacity near a critical load.</p>
     </div>
     <div class="triad-card wear">
-      <div class="label">Wear</div>
-      <p>Cumulative burden from sustained high activation and incomplete recovery. Tracks the integral of activation over time, gated by recovery quality. Wear accumulates when stress is persistent and recovery windows are insufficient.</p>
+      <div class="label">Allostatic Load</div>
+      <p><strong>Wear.</strong> The modeled cumulative burden of sustained regulatory activation. Load increases with activation above baseline and decreases through recovery. It represents regulatory burden rather than a direct measurement of accumulated structural damage.</p>
     </div>
   </div>
 </section>
