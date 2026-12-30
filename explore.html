@@ -3,27 +3,99 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Explore physiological models | MuseEnGen</title>
-<meta name="description" content="Recorded organ and whole-body research simulations. Teaching simulations are separately listed in Science &amp; Education.">
+<title>Human Body Model | MuseEnGen</title>
+<meta name="description" content="Human Body Model 2.0: physiological modeling, research results, evidence limits and recorded organ and whole-body simulations.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=JetBrains+Mono:wght@400;500&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
-<script src="/site.js"></script>
-<link rel="stylesheet" href="/site.css">
+<script src="/site.js?v=20261230-hbm"></script>
+<link rel="stylesheet" href="/site.css?v=20261230-hbm">
 </head>
 <body>
 <a class="skip-link" href="#main-content">Skip to content</a>
 <nav class="site-nav" aria-label="Main navigation">
   <a href="/" class="wordmark">MuseEnGen</a>
-  <ul><li><a href="/">PHA</a></li><li><a href="/explore.html" aria-current="page">Explore models</a></li><li><a href="/research.html">Science &amp; Education</a></li><li><a href="/development.html">Development</a></li><li><a href="/about.html">About</a></li></ul>
+  <ul><li><a href="/">PHA</a></li><li><a href="/explore.html" aria-current="page">Human Body Model</a></li><li><a href="/research.html">Science &amp; Education</a></li><li><a href="/development.html">Development</a></li><li><a href="/about.html">About</a></li></ul>
   <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Switch to dark mode" hidden><span id="theme-icon" aria-hidden="true">☾</span><span id="theme-label">Dark mode</span></button>
 </nav>
 <main id="main-content">
+<header class="page-heading"><h1>Human Body Model</h1><p>Mechanistic physiological modeling, research results and recorded simulations.</p><div class="jump-links"><a href="#results">Research &amp; results</a><a href="#models">Recorded simulations</a><a href="/development.html#documents">Working documents</a></div></header>
+<section id="results">
+  <h2>Human Body Model: Research and Results</h2>
+  <p>
+    HBM&nbsp;2.0 is MuseEnGen&rsquo;s research program for whole-body physiological modeling.
+    Rather than treating organs as independent predictors of disease risk, we model the physical
+    and biological processes that generate their behavior: electrical activation, cellular
+    transport and metabolism, tissue mechanics, circulation, gas exchange and feedback regulation.
+    The objective is to understand how these processes interact to support the function of the
+    body, and how that support changes under physiological challenge.
+  </p>
+  <p>
+    We develop component models, check their equations and numerical behavior, compare their
+    responses with experimental measurements, and connect them through explicit physiological
+    interfaces. The model resolution is chosen for the scientific question being investigated,
+    from cellular and tissue dynamics to organ-level and whole-body interactions.
+  </p>
+
+  <h3>Current organ-model evidence</h3>
+  <p>
+    The four <a href="#models">interactive organ visualizations</a> show selected recorded research simulations.
+    Their numerical checks and physiological qualification are distinct: a reproducible numerical
+    solution is necessary, but is not proof that the model accurately represents human physiology.
+  </p>
+  <div class="evidence-wrap">
+    <table class="layer-table evidence-table" role="table" aria-label="Current organ-model evidence">
+      <colgroup><col class="evidence-model"><col class="evidence-focus"><col class="evidence-limits"></colgroup>
+      <thead role="rowgroup"><tr role="row">
+        <th scope="col" role="columnheader">Model</th>
+        <th scope="col" role="columnheader">Research focus and demonstrated output</th>
+        <th scope="col" role="columnheader">Limits of current evidence</th>
+      </tr></thead>
+      <tbody role="rowgroup">
+        <tr role="row">
+          <th scope="row" role="rowheader">CV-3D &middot; Heart</th>
+          <td role="cell"><span class="evidence-label" aria-hidden="true">Research focus and demonstrated output</span>Cardiac electrical activation, contraction, valves and circulation. The displayed beat includes recorded pressure, volume and flow waveforms.</td>
+          <td role="cell"><span class="evidence-label" aria-hidden="true">Limits of current evidence</span>The displayed CV3D-039 beat has a left-ventricular ejection time of about 184 ms, versus 316 ms in its literature reference composite. The reference is not a measured individual heart. Displayed wall motion is reconstructed; the model is not clinically validated.</td>
+        </tr>
+        <tr role="row">
+          <th scope="row" role="rowheader">RESP &middot; Lungs</th>
+          <td role="cell"><span class="evidence-label" aria-hidden="true">Research focus and demonstrated output</span>Breathing mechanics, ventilation&ndash;perfusion, gas transport and respiratory feedback coupled to circulation.</td>
+          <td role="cell"><span class="evidence-label" aria-hidden="true">Limits of current evidence</span>The displayed resting configuration is numerically qualified, but physiological qualification remains incomplete. In external benchmark RESP-009, the R-D research baseline had one win and five losses against Pulse and no wins against simplified baselines (five losses), largely reflecting incomplete protocols and PEEP performance. No measurable comparative advantage was established.</td>
+        </tr>
+        <tr role="row">
+          <th scope="row" role="rowheader">RENAL &middot; Kidneys</th>
+          <td role="cell"><span class="evidence-label" aria-hidden="true">Research focus and demonstrated output</span>Glomerular filtration, tubular transport, renal regulation and water reabsorption. The displayed high-vasopressin steady state produces urine at approximately 363&nbsp;mOsm/kg.</td>
+          <td role="cell"><span class="evidence-label" aria-hidden="true">Limits of current evidence</span>Below the 800&ndash;1200&nbsp;mOsm/kg concentration target. The low-vasopressin case has not converged in the displayed study.</td>
+        </tr>
+        <tr role="row">
+          <th scope="row" role="rowheader">CEREB &middot; Brain</th>
+          <td role="cell"><span class="evidence-label" aria-hidden="true">Research focus and demonstrated output</span>Cerebral circulation, vascular regulation and oxygen delivery during five modeled physiological challenges.</td>
+          <td role="cell"><span class="evidence-label" aria-hidden="true">Limits of current evidence</span>Coupled research simulations are available; physiological qualification remains incomplete.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>From organ models to whole-body physiology</h3>
+  <p>
+    The integration effort connects organ systems through shared physical quantities, including
+    blood pressure, blood flow and transport of gases and solutes. An important research target
+    is to predict whether cardiovascular and respiratory function can sustain the metabolic
+    requirements of critical organs, particularly the brain, under changing conditions.
+    These are research objectives, not established predictive capabilities.
+  </p>
+  <p>
+    A fully qualified, individualized whole-body model has not yet been established.
+    We distinguish mathematical and numerical verification, comparison with physiological
+    evidence, and validation for a particular intended use.
+  </p>
+
+</section>
 <section id="models" class="wide">
-  <h1>Interactive physiological models</h1>
+  <h2>Interactive physiological models</h2>
   <p>Explore recorded MuseEnGen research simulations and their evidence boundaries.</p>
   <div class="highlight-box" style="margin-top:1.35rem">
     <p class="model-note" style="margin-bottom:0.35rem;font-weight:600">RESEARCH REPLAY &middot; WBI-058</p>
@@ -50,7 +122,7 @@
         <h3>Lungs &amp; circulation &mdash; one breath</h3>
         <div class="kind">RESP&ndash;CV3D cardiopulmonary simulation</div>
         <p>One resting breath of a two-region lung with ventilation&ndash;perfusion units and capillary chains. It runs on the CV-3D circulation with 11 organ beds and a closed chemoreflex loop. Blood oxygen is coloured through the lung and body.</p>
-        <p class="status">Numerically qualified at rest. The resting physiology is not yet independently supported.</p>
+        <p class="status">Numerically qualified at rest, not independently physiologically supported. In separate benchmark RESP-009, the research baseline showed no measurable comparative advantage; see the research results above.</p>
         <a class="explore" href="models/resp_breath.html">Explore model</a>
       </div>
     </article>
@@ -80,7 +152,7 @@
         <h3>Heart &mdash; one beat in 3D</h3>
         <div class="kind">CV-3D whole-heart simulation</div>
         <p>One beat of a finite-element biventricular heart model coupled to a 0D circulation of atria, valves and vessels. It shows pressure, volume and flow waveforms, valve timing and 0D gauges against a literature human reference beat.</p>
-        <p class="status">The ventricles are drawn on replacement display geometry, the openly licensed mean shape of Schuler &amp; Loewe (2021, CC&nbsp;BY&nbsp;4.0, after Bai et al. 2015), not on the model&rsquo;s own mesh. Wall motion is reconstructed and the activation colouring is schematic. This mechanistic single-beat simulation is distinct from the earlier exploratory Cardio risk model, whose validation claims have been withdrawn.</p>
+        <p class="status">The ventricles are drawn on replacement display geometry, the openly licensed mean shape of Schuler &amp; Loewe (2021, CC&nbsp;BY&nbsp;4.0, after Bai et al. 2015), not on the model&rsquo;s own mesh. Wall motion is reconstructed and the activation colouring is schematic. Its aortic valve open-to-close interval is about 184 ms, shorter than the 316 ms literature reference composite. This mechanistic single-beat simulation is distinct from the earlier exploratory Cardio risk model, whose validation claims have been withdrawn.</p>
         <a class="explore" href="models/heart_cv3d.html">Explore model</a>
       </div>
     </article>

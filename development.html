@@ -4,25 +4,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PHA development roadmap | MuseEnGen</title>
-<meta name="description" content="PHA roadmap, the Health Triad, architecture, development methodology and claims boundaries.">
+<meta name="description" content="PHA roadmap, the Health Triad, architecture, wearable research, working documents, development methodology and claims boundaries.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=JetBrains+Mono:wght@400;500&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
-<script src="/site.js"></script>
-<link rel="stylesheet" href="/site.css">
+<script src="/site.js?v=20261230-hbm"></script>
+<link rel="stylesheet" href="/site.css?v=20261230-hbm">
 </head>
 <body>
 <a class="skip-link" href="#main-content">Skip to content</a>
 <nav class="site-nav" aria-label="Main navigation">
   <a href="/" class="wordmark">MuseEnGen</a>
-  <ul><li><a href="/">PHA</a></li><li><a href="/explore.html">Explore models</a></li><li><a href="/research.html">Science &amp; Education</a></li><li><a href="/development.html" aria-current="page">Development</a></li><li><a href="/about.html">About</a></li></ul>
+  <ul><li><a href="/">PHA</a></li><li><a href="/explore.html">Human Body Model</a></li><li><a href="/research.html">Science &amp; Education</a></li><li><a href="/development.html" aria-current="page">Development</a></li><li><a href="/about.html">About</a></li></ul>
   <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Switch to dark mode" hidden><span id="theme-icon" aria-hidden="true">☾</span><span id="theme-label">Dark mode</span></button>
 </nav>
 <main id="main-content">
-<header class="page-heading"><h1>PHA development roadmap</h1><p>From observing the body to understanding it.</p><div class="jump-links"><a href="#roadmap">Roadmap</a><a href="#triad-detail">Health Triad</a><a href="#architecture">Architecture</a><a href="#methodology">Methodology</a><a href="#claims">Claims &amp; privacy</a></div></header>
+<header class="page-heading"><h1>PHA development roadmap</h1><p>From observing the body to understanding it.</p><div class="jump-links"><a href="#roadmap">Roadmap</a><a href="#triad-detail">Health Triad</a><a href="#architecture">Architecture</a><a href="#methodology">Methodology</a><a href="#claims">Claims &amp; privacy</a><a href="#monitoring">Wearable research</a><a href="#documents">Working documents</a></div></header>
 <section class="wide" id="roadmap">
   <p>At MuseEnGen, we are developing PHA to help us understand how our bodies maintain balance, how they respond to change and what we can learn from those responses. We are pursuing this in three stages, building on our Human Body Model (HBM).</p>
   <div class="roadmap-stages">
@@ -47,7 +47,7 @@
   <div class="triad-row">
     <div class="triad-card stability">
       <div class="label">Homeostasis</div>
-      <p><strong>Stability.</strong> Quantified by homeostatic deviation d(t), the weighted distance between data-informed estimates of regulated physiological conditions and individualized reference conditions. Smaller deviations indicate closer maintenance of homeostasis.</p>
+      <p><strong>Stability.</strong> Defined as homeostatic deviation d(t), the weighted distance between data-informed estimates of regulated physiological conditions and individualized reference conditions. Smaller deviations indicate closer maintenance of homeostasis. This full Stability measure is not yet computed by PA Zero.</p>
     </div>
     <div class="triad-card resilience">
       <div class="label">Homeostatic Reserve</div>
@@ -82,7 +82,7 @@
       <tr>
         <td>L2 &mdash; Edge</td>
         <td>&lt; 20 ms</td>
-        <td>UKF filter bank. Experimental Health Triad computations. Shadow estimator producing mechanism activation probabilities with calibrated self-trust. 3,000+ tests passing.</td>
+        <td>UKF filter bank. Experimental Health Triad computations. Experimental shadow estimator producing mechanism activation estimates with uncertainty.</td>
       </tr>
       <tr>
         <td>L3 &mdash; Cloud</td>
@@ -94,7 +94,7 @@
 
   <h3>Design invariants</h3>
   <p>
-    The MCU safety loop is deterministic and independent. Raw biometric waveforms never leave the edge device.
+    The MCU safety loop is designed to be deterministic and independent. The PHA architecture is designed for local processing of raw biometric waveforms.
     When the model&rsquo;s uncertainty increases, the system&rsquo;s autonomy contracts &mdash; it does less, not more.
     The safety policy is deontological, not consequentialist: certain actions are prohibited regardless of
     expected utility. Every MA parameter update flows through a rate-limited safety interface with hard bounds.
@@ -129,7 +129,7 @@
 
   <p>
     A human decision-maker retains full authority over design choices and the interpretation of
-    scientific evidence. The methodology is described in the working documents below.
+    scientific evidence. The methodology is described in the <a href="#documents">working documents</a>.
   </p>
 </section><section id="claims">
   <h2>Claims and privacy</h2>
@@ -142,18 +142,88 @@
   <div class="claims-box">
     <div class="claims-header">Claims boundary</div>
     <p>
-      MuseEnGen is designed to <span class="claims-does">monitor, estimate, suggest, and support</span>.
+      PHA is designed to <span class="claims-does">monitor, estimate, suggest, and support</span>.
       It does <span class="claims-does-not">not</span> claim to
       <span class="claims-does-not">diagnose, treat, cure, or provide medical advice</span>.
     </p>
     <p style="margin-bottom:0.5rem;">
-      Every hypothesis output is accompanied by uncertainty quantification. The monitoring system is
+      The design requires uncertainty quantification for hypothesis outputs. The monitoring system is
       constitutionally non-authoritative: it provides evidence to clinicians and users, never makes
       autonomous clinical decisions. Validation status is disclosed honestly: what has been validated
       is stated; what has not been validated is not hidden.
     </p>
   </div>
-<p><strong>Privacy by design.</strong> The architecture is designed so that raw biometric waveforms remain on the edge device. Research use of personal data requires informed consent.</p></section>
+<p><strong>Privacy by design.</strong> PHA is being designed for local processing of raw biometric waveforms. Separate research capture tools can transfer raw physiological signals to a designated receiver under an authorized research protocol. Research use of personal data requires informed consent.</p></section>
+<section id="monitoring">
+  <h2>Wearable monitoring research</h2>
+  <p>We are developing wearable-based physiological state estimation to compare predictions with observations, characterize uncertainty, and identify changes in physiological state. This is research in development, not a clinically validated monitoring or prediction capability.</p>
+  <div class="claims-box">
+    <h3 style="margin:0 0 .6rem">Withdrawal of earlier wearable performance claims &mdash; December 2026</h3>
+    <p>The previously published wearable accuracy table has been withdrawn. Its C-statistics measured ranking or group separation, not prediction accuracy. The reported heart-failure burden score used catheter-derived measurements rather than wearable patch signals, and the frailty burden score included the reference frailty rating. The gait analysis compared patients with controls, rather than distinguishing three diseases from one another. These exploratory analyses do not establish wearable prediction accuracy, clinical validation or absence of false alarms.</p>
+    <p>We are not replacing the table with new performance claims. See <a href="/about.html#wearable-withdrawal">the public withdrawal notice</a>.</p>
+  </div>
+</section>
+<section id="documents">
+  <h2>Working Documents</h2>
+  <p>
+    The following are working-document topics, not peer-reviewed or publicly released papers. They are listed for context, not as downloadable publications. Preprints with equations, parameters and reproducible code are in preparation.
+  </p>
+
+  <div class="pub-list">
+    <div class="pub-entry">
+      <div class="pub-title">HBM 2.0: Whole-Body Physiological Modeling</div>
+      <div class="pub-meta">
+        August 2026 &middot; Architecture and working specification
+        <span class="pub-tag">Research</span>
+      </div>
+      <p class="pub-desc">
+        A compositional architecture for connecting physiological component models through
+        explicit interfaces, with defined physical quantities, timebases and evidence requirements.
+        Scientific qualification of individual components and their couplings is ongoing.
+      </p>
+    </div>
+
+    <div class="pub-entry">
+      <div class="pub-title">Self-Calibrating Wearable Monitoring Across Clinical Populations</div>
+      <div class="pub-meta">
+        Jeff Hall &middot; 2026 &middot; Validation paper
+        <span class="pub-tag">Exploratory</span>
+        <span class="pub-tag">In preparation</span>
+      </div>
+      <p class="pub-desc">
+        Earlier exploratory work using five clinical datasets and multiple sensor modalities.
+        The study investigates how observation quality affects confidence in physiological state estimation.
+        The reported pilot outcomes do not constitute clinical validation.
+      </p>
+    </div>
+
+    <div class="pub-entry">
+      <div class="pub-title">Spec-Driven Development with Heterogeneous AI Ensembles</div>
+      <div class="pub-meta">
+        Jeff Hall &middot; March 2026 &middot; White paper
+        <span class="pub-tag">Methodology</span>
+      </div>
+      <p class="pub-desc">
+        A workflow pattern for engineering teams using multiple AI models as specialized co-architects.
+        Role-specific preambles, single-source-of-truth hierarchies, ADR governance, version currency gates.
+        Domain-independent &mdash; applicable to any specification-intensive engineering project.
+      </p>
+    </div>
+
+    <div class="pub-entry">
+      <div class="pub-title">Uncertainty Obligation Invariant Family and RSI Safety</div>
+      <div class="pub-meta">
+        Jeff Hall &middot; 2026 &middot; Draft
+        <span class="pub-tag">Safety</span>
+        <span class="pub-tag">Forthcoming</span>
+      </div>
+      <p class="pub-desc">
+        Formalizes an invariant family requiring that uncertainty quantification obligations
+        propagate through any recursive self-improvement pathway.
+      </p>
+    </div>
+  </div>
+</section>
 </main>
 <footer id="contact" class="site-footer">
   <div class="footer-brand"><a class="wordmark" href="/">MuseEnGen</a><p>Ann Arbor, Michigan · 2026</p></div>

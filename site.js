@@ -36,19 +36,25 @@
 })(document, window);
 
 (function preserveLegacyLinks() {
-  if (location.pathname !== "/" && location.pathname !== "/index.html") return;
+  const home = location.pathname === "/" || location.pathname === "/index.html";
+  const education = location.pathname === "/research.html";
+  if (!home && !education) return;
   const routes = {
     "#models": "/explore.html#models",
-    "#results": "/research.html#results",
-    "#monitoring": "/research.html#monitoring",
-    "#documents": "/research.html#documents",
+    "#education": "/research.html#education",
+    "#results": "/explore.html#results",
+    "#monitoring": "/development.html#monitoring",
+    "#documents": "/development.html#documents",
     "#architecture": "/development.html#architecture",
     "#methodology": "/development.html#methodology",
     "#claims": "/development.html#claims",
     "#news": "/about.html#news",
     "#founder": "/about.html#founder"
   };
-  function route() { if (Object.hasOwn(routes, location.hash)) location.replace(routes[location.hash]); }
+  function route() {
+    if (education && !["#results", "#monitoring", "#documents"].includes(location.hash)) return;
+    if (Object.hasOwn(routes, location.hash)) location.replace(routes[location.hash]);
+  }
   route();
   addEventListener("hashchange", route);
 })();

@@ -7,9 +7,9 @@ Public website for [MuseEnGen](https://museengen.com) — Personal Health Avatar
 A PHA-first public site with five destinations. Shared navigation, light/dark theme, and responsive styles are in `site.css` and `site.js`. 
 
 - `index.html`: Jeff Hall's PHA messaging v0.9, forecast/outcome loop and Health Triad.
-- `explore.html`: recorded organ and whole-body research replays.
-- `research.html`: Science & Education: the Human Body Model Lab, cellular mechanism explorer, Human Body Model evidence, exploratory wearable results and working documents.
-- `development.html`: PA1–PA3 development roadmap, Health Triad, architecture, methodology, claims and privacy.
+- `explore.html`: Human Body Model: research results, evidence and recorded organ and whole-body research replays.
+- `research.html`: Science & Education: the Human Body Model Lab and cellular mechanism explorer.
+- `development.html`: PA1–PA3 development roadmap, Health Triad, architecture, methodology, claims and privacy, wearable research, and working documents.
 - `about.html`: founder, mission, news and contact.
 
 Existing homepage hash links, including `/#models`, are routed to their new pages by `site.js`. The homepage also contains a visible model-gallery link. Previously published research and teaching pages remain intact.
@@ -37,7 +37,7 @@ Static site hosted via GitHub Pages. Domain: `museengen.com` (configured via CNA
 
 ## Claims boundary
 
-All content on this site complies with the MuseEnGen Outreach Interface Contract:
+The site follows the MuseEnGen Outreach Interface Contract as a design and communications requirement. Previously published wearable performance claims have been withdrawn; see the dated News correction. The intended public boundary is:
 
 - The system **monitors, estimates, suggests, and supports**
 - It does **not** diagnose, treat, cure, or provide medical advice

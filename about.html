@@ -11,14 +11,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=JetBrains+Mono:wght@400;500&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
-<script src="/site.js"></script>
-<link rel="stylesheet" href="/site.css">
+<script src="/site.js?v=20261230-hbm"></script>
+<link rel="stylesheet" href="/site.css?v=20261230-hbm">
 </head>
 <body>
 <a class="skip-link" href="#main-content">Skip to content</a>
 <nav class="site-nav" aria-label="Main navigation">
   <a href="/" class="wordmark">MuseEnGen</a>
-  <ul><li><a href="/">PHA</a></li><li><a href="/explore.html">Explore models</a></li><li><a href="/research.html">Science &amp; Education</a></li><li><a href="/development.html">Development</a></li><li><a href="/about.html" aria-current="page">About</a></li></ul>
+  <ul><li><a href="/">PHA</a></li><li><a href="/explore.html">Human Body Model</a></li><li><a href="/research.html">Science &amp; Education</a></li><li><a href="/development.html">Development</a></li><li><a href="/about.html" aria-current="page">About</a></li></ul>
   <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Switch to dark mode" hidden><span id="theme-icon" aria-hidden="true">☾</span><span id="theme-label">Dark mode</span></button>
 </nav>
 <main id="main-content">
@@ -38,6 +38,13 @@
   </div>
 </section><section id="news">
   <h2>News</h2>
+  <div class="news-entry" id="wearable-withdrawal">
+    <div class="news-date">December 30, 2026</div>
+    <div class="news-headline">Earlier wearable monitoring performance claims withdrawn</div>
+    <p class="news-body">A source-code review identified that the website incorrectly presented retrospective C-statistics as accuracy and overstated several pilot findings. The heart-failure score used catheter-derived inputs, not patch measurements; the frailty score included the reference frailty rating. The gait comparison did not establish discrimination among the three diseases, and the earlier confidence and false-alarm statements did not establish real-world performance. The table has been removed. These analyses do not establish wearable predictive accuracy or clinical validation. No new performance claims are being made in their place.</p>
+    <p class="news-body"><a href="/development.html#monitoring">Read the corrected wearable research statement.</a></p>
+  </div>
+
 
   <div class="news-entry">
     <div class="news-date">November 2026</div>
@@ -73,8 +80,7 @@
     <div class="news-date">May 2026</div>
     <div class="news-headline">Exploratory wearable monitoring studies</div>
     <p class="news-body">
-      Earlier pilot analyses examined five open-access datasets across multiple populations
-      and sensor modalities. These are exploratory results, not clinical validation.
+      Earlier retrospective pilot analyses examined open-access datasets. The previously published wearable performance claims have since been withdrawn; <a href="#wearable-withdrawal">see the December 2026 correction</a>.
     </p>
   </div>
 
@@ -84,7 +90,7 @@
     <p class="news-body">
       The context compilation mechanism (FND-004 v0.3) and commit semantics (FND-005 v0.2) are ratified.
       The compiler produces context; commit semantics governs closure. Both reference the foundational
-      FND-002 v0.4. Test suite now exceeds 3,000 tests.
+      FND-002 v0.4.
     </p>
   </div>
 

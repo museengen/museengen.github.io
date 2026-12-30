@@ -503,12 +503,14 @@
 /* PHA-first public site: shared, responsive navigation and reading layout. */
 :root {
   --paper:#ffffff; --paper-warm:#f4f7f7; --ink:#17272c; --muted:#46585e;
-  --accent:#17655e; --accent-light:#21796f; --rule:#d5dfdf; --code-bg:#eaf1f1;
+  --accent:#40566d; --accent-light:#526a82; --rule:#d5dfdf; --code-bg:#eaf1f1;
+  --triad-s:#475c6e; --triad-r:#375c87; --triad-w:#8b383e;
   --max-w:780px; --max-w-wide:1120px;
 }
 :root[data-theme="dark"] {
   --paper:#101a1e; --paper-warm:#1b2a2f; --ink:#e8f0ef; --muted:#b9c7c9;
-  --accent:#8bd2bd; --accent-light:#a0dece; --rule:#3c5055; --code-bg:#23373d;
+  --accent:#c0cbd6; --accent-light:#d4dce4; --rule:#3c5055; --code-bg:#23373d;
+  --triad-s:#b6c2cd; --triad-r:#a7bed9; --triad-w:#d9a9aa;
 }
 body {font-family:'DM Sans',system-ui,sans-serif;line-height:1.72}
 h1,h2 {font-family:'Source Serif 4',Georgia,serif;color:var(--ink)}
@@ -565,7 +567,7 @@ section+section:not(.story-section) {border-top:1px solid var(--rule)}
 .jump-links {display:flex;flex-wrap:wrap;gap:.55rem;margin-top:1.1rem}
 .jump-links a {padding:.45rem .7rem;border:1px solid var(--rule);border-radius:6px;font-size:.89rem;text-decoration:none;min-height:40px;display:inline-flex;align-items:center}
 .jump-links a:hover {border-color:var(--accent)}
-#models h1 {margin-bottom:1.35rem}
+#models h2 {margin-bottom:1.35rem}
 #models .model-card {border-radius:10px;overflow:hidden}
 #models .model-card .body {padding:1.2rem}
 .model-card h3 {font-size:1.15rem}
@@ -613,3 +615,11 @@ section+section:not(.story-section) {border-top:1px solid var(--rule)}
  .path-card,.stage{padding:1rem}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+
+/* Existing validated-as-display research preview; not part of the PHA forecast. */
+.pha-model-preview {float:right;width:35%;max-width:275px;margin:0 0 1.1rem 1.4rem;border:1px solid var(--rule);border-radius:8px;overflow:hidden;background:var(--paper-warm)}
+.pha-model-preview img {width:100%;height:auto;display:block;border-bottom:1px solid var(--rule)}
+.pha-model-preview figcaption {font-size:.78rem;line-height:1.45;padding:.7rem .8rem;color:var(--muted)}
+.pha-model-preview figcaption a {font-weight:700;font-size:.88rem}
+.pha-intro::after {content:"";display:block;clear:both}
+@media (max-width:680px) {.pha-model-preview {float:none;width:100%;max-width:360px;margin:0 0 1.15rem}}
