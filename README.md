@@ -9,7 +9,7 @@ A PHA-first public site with five destinations. Shared navigation, light/dark th
 - `index.html`: Jeff Hall's PHA messaging v0.9, forecast/outcome loop and Health Triad.
 - `explore.html`: Human Body Model: research results, evidence and recorded organ and whole-body research replays.
 - `research.html`: Science & Education: the Human Body Model Lab and cellular mechanism explorer.
-- `development.html`: PA1–PA3 development roadmap, Health Triad, architecture, methodology, claims and privacy, wearable research, and working documents.
+- `development.html`: PHA1–PHA3 development roadmap, Health Triad, architecture, methodology, claims and privacy, wearable research, and working documents.
 - `about.html`: founder, mission, news and contact.
 
 Existing homepage hash links, including `/#models`, are routed to their new pages by `site.js`. The homepage also contains a visible model-gallery link. Previously published research and teaching pages remain intact.
@@ -54,7 +54,7 @@ The public organ results are historical, pinned research replays, not a rolling 
 | RENAL water reabsorption 081 | Archived experimental accepted high-AVP root, 363 mOsm/kg; low-AVP root not accepted, 3/12 gates within targets. |
 | CEREB cardiopulmonary coupling 056 and investigation 057 | Baseline plus four perturbations, fixed respiratory drive, not physiologically qualified; nearly flat CBF response under elevated CO₂. |
 | WBI-058 A3/A3b | Two native material-accounting steps over 4 ms; no claim of integrated physiological validation. |
-| PA Zero implementation and PA1/PA2 drafts; Model Spec v0.3.8 | Stability unavailable in PA Zero, unvalidated reserve, legacy session load not chronic Wear; forecasts and later PA stages are research plans. |
+| PA Zero implementation and internal PA1/PA2 drafts; Model Spec v0.3.8 | Stability unavailable in PA Zero, unvalidated reserve, legacy session load not chronic Wear; forecasts and later PHA stages are research plans. |
 
 **When posting new results or regenerating a viewer:** retain the exact experiment ID and provenance; distinguish recorded from reconstructed or illustrative quantities; retain failed gates and comparison baselines; do not relabel ranking statistics as accuracy, numerical checks as physiological qualification, or historical runs as current model status. Do not promote a roadmap objective to an implemented or validated capability. Check the claim against source and retained evidence before publication. Keep the qualification notices and direct navigation links in generated viewer headers.
 
