@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Explore physiological models | MuseEnGen</title>
+<meta name="description" content="Educational physiology lab, interactive cellular mechanics and recorded organ and whole-body research simulations.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=JetBrains+Mono:wght@400;500&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<script src="/site.js"></script>
+<link rel="stylesheet" href="/site.css">
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<nav class="site-nav" aria-label="Main navigation">
+  <a href="/" class="wordmark">MuseEnGen</a>
+  <ul><li><a href="/">PHA</a></li><li><a href="/explore.html" aria-current="page">Explore models</a></li><li><a href="/research.html">Research</a></li><li><a href="/development.html">Development</a></li><li><a href="/about.html">About</a></li></ul>
+  <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Switch to dark mode" hidden><span id="theme-icon" aria-hidden="true">☾</span><span id="theme-label">Dark mode</span></button>
+</nav>
+<main id="main-content">
+<section id="models" class="wide">
+  <h1>Interactive physiological models</h1>
+  <div class="highlight-box" style="margin-top:1.35rem">
+    <p class="model-note" style="margin-bottom:0.35rem;font-weight:600">EDUCATIONAL LAB &middot; LIVE SIMULATION</p>
+    <h3 style="margin:0 0 0.6rem;font-size:1.15rem">Human Body Model Lab</h3>
+    <p style="margin:0 0 0.8rem">Explore how nine simplified physiological subsystems respond together. Investigate standing, exercise, altitude, blood-volume changes and feedback regulation through a guided tour and ten virtual experiments.</p>
+    <p class="model-note" style="margin-bottom:0.8rem">A live teaching simulator, distinct from the recorded research models below. Not a clinically validated or personalized model. Includes light and dark modes, a body map, organ inspector, waveforms and model behavior checks.</p>
+    <a class="lab-link" href="/labs/human-body-model/">Open the physiology lab</a>
+  </div>
+  <div class="highlight-box" style="margin-top:1.35rem">
+    <p class="model-note" style="margin-bottom:0.35rem;font-weight:600">RESEARCH REPLAY &middot; WBI-058</p>
+    <h3 style="margin:0 0 0.6rem;font-size:1.15rem">Integrated Whole-Body Model</h3>
+    <p style="margin:0 0 0.8rem">Explore the connected cardiovascular, respiratory, cerebral and renal models, with blood chemistry and material exchange. Replay the two accepted native integration steps and inspect the organ statistics.</p>
+    <p class="model-note" style="margin-bottom:0.8rem">The verified native replay spans 4 ms, not a complete heartbeat or breath. Renal exchange rates are held at a computed equilibrium. Illustrative motion is separately labeled. Research only; physiological qualification is incomplete.</p>
+    <a class="lab-link" href="/models/whole_body_replay.html">Open the whole-body replay</a>
+  </div>
+  <h3 style="margin:1.7rem 0 0.5rem">Cellular mechanism explorer</h3>
+  <p class="model-note">An educational teaching reference, separate from the live Human Body Model Lab and the recorded research runs below.</p>
+  <div class="model-grid" style="margin-top:1rem">
+    <article class="model-card">
+      <a class="shot" href="models/sarcomere-explorer.html"><img src="models/thumbs/sarcomere-explorer-light.svg" width="960" height="600" loading="lazy" alt="Illustrated sarcomere with magenta actin, blue myosin and two Z-discs"></a>
+      <div class="body">
+        <h3>Sarcomere &mdash; how muscle generates force</h3>
+        <div class="kind">Interactive cellular-mechanics explainer</div>
+        <p>Adjust filament length and calcium activation, step through the ATP-powered cross-bridge cycle, explore Hill&rsquo;s force&ndash;velocity law and examine a simplified ventricular-wall force model.</p>
+        <p class="status">Illustrative mechanism diagrams and normalized equations, not a measured human preparation or a clinically validated CV-3D simulation.</p>
+        <a class="explore" href="models/sarcomere-explorer.html">Explore the sarcomere</a>
+      </div>
+    </article>
+  </div>
+  <h3 style="margin:1.5rem 0 0.5rem">Research organ-model visualizations</h3>
+  <p>
+    Our organ models, each shown in a browser from one recorded simulation run. You can rotate the
+    anatomy, change speed and colouring, and read the waveforms. Each page lists its data sources and the
+    automated checks that compare the page with the run record.
+  </p>
+  <p class="model-note">
+    These are research simulations. They are not clinically validated digital twins and do not describe
+    any individual person. Each page says what was simulated, what was reconstructed or drawn
+    schematically, and where reference data comes from the literature rather than measurement.
+  </p>
+  <div class="model-grid">
+    <article class="model-card">
+      <a class="shot" href="models/resp_breath.html"><img src="models/thumbs/resp_breath.jpg" width="960" height="600" loading="lazy" alt="Screenshot of the Lungs and circulation model page"></a>
+      <div class="body">
+        <h3>Lungs &amp; circulation &mdash; one breath</h3>
+        <div class="kind">RESP&ndash;CV3D cardiopulmonary simulation</div>
+        <p>One resting breath of a two-region lung with ventilation&ndash;perfusion units and capillary chains. It runs on the CV-3D circulation with 11 organ beds and a closed chemoreflex loop. Blood oxygen is coloured through the lung and body.</p>
+        <p class="status">Numerically qualified at rest. The resting physiology is not yet independently supported.</p>
+        <a class="explore" href="models/resp_breath.html">Explore model</a>
+      </div>
+    </article>
+    <article class="model-card">
+      <a class="shot" href="models/renal_root.html"><img src="models/thumbs/renal_root.jpg" width="960" height="600" loading="lazy" alt="Screenshot of the Kidney model page"></a>
+      <div class="body">
+        <h3>Kidney &mdash; concentrating urine</h3>
+        <div class="kind">RENAL human kidney simulation</div>
+        <p>A steady-state human kidney with six nephron classes, tubuloglomerular and myogenic control, vasa recta and regional oxygen. It follows filtrate from the glomerulus to urine under high vasopressin.</p>
+        <p class="status">Urine reaches 363 mOsm/kg, below the 800&ndash;1200 mOsm/kg target. Three of twelve reference gates are in range.</p>
+        <a class="explore" href="models/renal_root.html">Explore model</a>
+      </div>
+    </article>
+    <article class="model-card">
+      <a class="shot" href="models/cereb_scenarios.html"><img src="models/thumbs/cereb_scenarios.jpg" width="960" height="600" loading="lazy" alt="Screenshot of the Brain perfusion model page"></a>
+      <div class="body">
+        <h3>Brain perfusion &mdash; five challenges</h3>
+        <div class="kind">CEREB cerebral circulation simulation</div>
+        <p>A brain circulation coupled to the RESP&ndash;CV3D model, run through five challenges: rest, 5% inspired CO<sub>2</sub>, 12% inspired O<sub>2</sub>, 1.5&times; activity and a 25% fall in LV function. It shows pial vessel regulation, tissue oxygen, venous drainage and intracranial pressure.</p>
+        <p class="status">The physiology is not yet qualified. The brain shape and vessel routing are schematic.</p>
+        <a class="explore" href="models/cereb_scenarios.html">Explore model</a>
+      </div>
+    </article>
+    <article class="model-card">
+      <a class="shot" href="models/heart_cv3d.html"><img src="models/thumbs/heart_cv3d_light.svg" width="960" height="600" loading="lazy" alt="Light-background preview of the Heart model page"></a>
+      <div class="body">
+        <h3>Heart &mdash; one beat in 3D</h3>
+        <div class="kind">CV-3D whole-heart simulation</div>
+        <p>One beat of a finite-element biventricular heart model coupled to a 0D circulation of atria, valves and vessels. It shows pressure, volume and flow waveforms, valve timing and 0D gauges against a literature human reference beat.</p>
+        <p class="status">The ventricles are drawn on replacement display geometry, the openly licensed mean shape of Schuler &amp; Loewe (2021, CC&nbsp;BY&nbsp;4.0, after Bai et al. 2015), not on the model&rsquo;s own mesh. Wall motion is reconstructed and the activation colouring is schematic. This mechanistic single-beat simulation is distinct from the earlier exploratory Cardio risk model, whose validation claims have been withdrawn.</p>
+        <a class="explore" href="models/heart_cv3d.html">Explore model</a>
+      </div>
+    </article>
+  </div>
+  <p class="model-note">
+    The model pages open separately and need WebGL. They load the three.js library from the jsDelivr CDN.
+  </p>
+</section>
+</main>
+<footer id="contact" class="site-footer">
+  <div class="footer-brand"><a class="wordmark" href="/">MuseEnGen</a><p>Ann Arbor, Michigan · 2026</p></div>
+  <div><strong>Research in development</strong><p>PHA does not diagnose, treat, or provide medical advice.</p><a href="/development.html#claims">Claims and privacy</a></div>
+  <div><strong>Contact</strong><p><a href="mailto:jeff@museengen.com">jeff@museengen.com</a></p><a href="https://github.com/museengen">GitHub</a></div>
+</footer>
+</body>
+</html>

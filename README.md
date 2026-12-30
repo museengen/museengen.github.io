@@ -1,10 +1,20 @@
 # museengen.github.io
 
-Public website for [MuseEnGen](https://museengen.com) — first-principles physiological modeling.
+Public website for [MuseEnGen](https://museengen.com) — Personal Health Avatar (PHA) and first-principles physiological modeling.
 
 ## What this site contains
 
-A single-page academic-style overview of the MuseEnGen project, including:
+A PHA-first public site with five destinations. Shared navigation, light/dark theme, and responsive styles are in `site.css` and `site.js`. 
+
+- `index.html`: Jeff Hall's PHA messaging v0.9, forecast/outcome loop and Health Triad.
+- `explore.html`: interactive research replays and educational lab links.
+- `research.html`: Human Body Model evidence, exploratory wearable results and working documents.
+- `development.html`: PA1–PA3 development roadmap, Health Triad, architecture, methodology, claims and privacy.
+- `about.html`: founder, mission, news and contact.
+
+Existing homepage hash links, including `/#models`, are routed to their new pages by `site.js`. The homepage also contains a visible model-gallery link. Previously published research and teaching pages remain intact.
+
+Research content includes:
 
 - HBM 2.0: mechanistic whole-body physiological modeling, current organ-model evidence and limitations
 - Exploratory wearable monitoring research
@@ -21,7 +31,7 @@ A single-page academic-style overview of the MuseEnGen project, including:
 
 ## Deployment
 
-When refreshing the generated model HTML, retain the website-only `.model-header-nav` / `.model-back` link and styles so visitors can return directly to `/#models`. The navigation does not change the embedded model data or scripts.
+When refreshing the generated model HTML, retain the website-only `.model-header-nav` / `.model-back` link and styles so visitors can return directly to `/#models` (redirected to `/explore.html#models`). The navigation does not change the embedded model data or scripts.
 
 Static site hosted via GitHub Pages. Domain: `museengen.com` (configured via CNAME).
 
@@ -36,3 +46,4 @@ All content on this site complies with the MuseEnGen Outreach Interface Contract
 ## Contact
 
 Jeff Hall · [jeff@museengen.com](mailto:jeff@museengen.com)
+

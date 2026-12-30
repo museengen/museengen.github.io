@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PHA development roadmap | MuseEnGen</title>
+<meta name="description" content="PHA roadmap, the Health Triad, architecture, development methodology and claims boundaries.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=JetBrains+Mono:wght@400;500&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<script src="/site.js"></script>
+<link rel="stylesheet" href="/site.css">
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<nav class="site-nav" aria-label="Main navigation">
+  <a href="/" class="wordmark">MuseEnGen</a>
+  <ul><li><a href="/">PHA</a></li><li><a href="/explore.html">Explore models</a></li><li><a href="/research.html">Research</a></li><li><a href="/development.html" aria-current="page">Development</a></li><li><a href="/about.html">About</a></li></ul>
+  <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Switch to dark mode" hidden><span id="theme-icon" aria-hidden="true">☾</span><span id="theme-label">Dark mode</span></button>
+</nav>
+<main id="main-content">
+<header class="page-heading"><h1>PHA development roadmap</h1><p>From observing the body to understanding it.</p><div class="jump-links"><a href="#roadmap">Roadmap</a><a href="#triad-detail">Health Triad</a><a href="#architecture">Architecture</a><a href="#methodology">Methodology</a><a href="#claims">Claims &amp; privacy</a></div></header>
+<section class="wide" id="roadmap">
+  <p>At MuseEnGen, we are developing PHA to help us understand how our bodies maintain balance, how they respond to change and what we can learn from those responses. We are pursuing this in three stages, building on our Human Body Model (HBM).</p>
+  <div class="roadmap-stages">
+    <article class="stage"><h2>PA1</h2><h3>Observing physiological response</h3><p>Heart rate, heart rate variability, core temperature estimates, activity and sleep give us a window into how the body responds to everyday demands. Our initial research focuses on learning from these observations and forecasting recovery.</p></article>
+    <article class="stage"><h2>PA2</h2><h3>Understanding cardiovascular function</h3><p>A heart rate tells us how often the heart beats, but not how effectively it delivers blood to the body. By combining additional physiological measurements with models of the heart and circulation, we aim to better understand cardiac function and estimate how well blood and oxygen are being delivered to the brain.</p></article>
+    <article class="stage"><h2>PA3</h2><h3>Observing the brain</h3><p>We plan to add EEG, which records the brain’s electrical activity, and study how it relates to the body’s physiological state. This will help us investigate the relationship between circulation, recovery, sleep, alertness and brain function.</p></article>
+  </div>
+  <p class="status-note">These are development stages, not validated capabilities or product release commitments. Measured signals, model estimates and forecasts are distinct; coverage and uncertainty matter.</p>
+  <p>Each stage builds on evidence from the preceding work. We compare predictions with observations, test our models, and refine what we understand. PHA is being developed to inform your decisions, not to diagnose or replace your clinician.</p>
+</section><section id="triad-detail">
+  <h2>The Health Triad</h2>
+  <p>
+    The Health Triad represents three coupled physiological dimensions &mdash; <strong>Homeostasis</strong>,
+    <strong>Homeostatic Reserve</strong>, and <strong>Allostatic Load</strong> &mdash; dynamically linked
+    through an internal measure of regulatory effort, <em>Allostatic Activation</em> A(t).
+    The framework is designed to distinguish maintenance of physiological set points from the
+    compensatory effort required to maintain them. Homeostasis can be preserved even as regulatory
+    effort increases, reserve declines, and allostatic load accumulates. This is information that
+    threshold-based monitoring of individual physiological variables may miss.
+  </p>
+
+  <div class="triad-row">
+    <div class="triad-card stability">
+      <div class="label">Homeostasis</div>
+      <p><strong>Stability.</strong> Quantified by homeostatic deviation d(t), the weighted distance between data-informed estimates of regulated physiological conditions and individualized reference conditions. Smaller deviations indicate closer maintenance of homeostasis.</p>
+    </div>
+    <div class="triad-card resilience">
+      <div class="label">Homeostatic Reserve</div>
+      <p><strong>Resilience.</strong> The capacity to absorb physiological perturbations and restore homeostasis. A nonlinear sigmoid models how reserve declines with increasing allostatic load, representing the potential for rapid loss of regulatory capacity near a critical load.</p>
+    </div>
+    <div class="triad-card wear">
+      <div class="label">Allostatic Load</div>
+      <p><strong>Wear.</strong> The intended chronic measure of cumulative regulatory burden, distinct from short-term physiological strain. It is a model estimate, not a direct measurement of accumulated structural damage. Longitudinal estimation and validation remain development objectives.</p>
+    </div>
+  </div>
+<p class="status-note">The Health Triad is a research framework. Chronic Wear is not yet a validated measurement; the amended design separates acute strain from chronic load.</p></section><section id="architecture">
+  <h2>Architecture</h2>
+  <p>
+    The system separates into two complementary loops. <strong>PA</strong> (the fast loop) runs real-time
+    state estimation on edge hardware &mdash; Unscented Kalman Filter banks estimating latent physiological
+    states across coupled subsystems. <strong>MA</strong> (the slow loop) performs longitudinal adaptation
+    and causal reasoning, consuming shadow estimator outputs as read-only evidence bundles and generating
+    uncertainty-quantified hypotheses about physiological trajectory. MA is constitutionally non-authoritative
+    &mdash; it cannot override PA safety decisions.
+  </p>
+
+  <div class="table-wrap"><table class="layer-table">
+    <thead>
+      <tr><th>Layer</th><th>Latency</th><th>Function</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>L1 &mdash; MCU</td>
+        <td>&lt; 2 ms</td>
+        <td>Hard real-time deterministic safety. Threshold-based. Cannot be overridden by higher-level software.</td>
+      </tr>
+      <tr>
+        <td>L2 &mdash; Edge</td>
+        <td>&lt; 20 ms</td>
+        <td>UKF filter bank. Experimental Health Triad computations. Shadow estimator producing mechanism activation probabilities with calibrated self-trust. 3,000+ tests passing.</td>
+      </tr>
+      <tr>
+        <td>L3 &mdash; Cloud</td>
+        <td>Hours&ndash;months</td>
+        <td>Longitudinal modeling. Bounded prior updates. Ontology-grounded reasoning (BFO 2020 / SDAO). 12 disease disposition chains + 1 behavioral chain, all ensemble-reviewed.</td>
+      </tr>
+    </tbody>
+  </table></div>
+
+  <h3>Design invariants</h3>
+  <p>
+    The MCU safety loop is deterministic and independent. Raw biometric waveforms never leave the edge device.
+    When the model&rsquo;s uncertainty increases, the system&rsquo;s autonomy contracts &mdash; it does less, not more.
+    The safety policy is deontological, not consequentialist: certain actions are prohibited regardless of
+    expected utility. Every MA parameter update flows through a rate-limited safety interface with hard bounds.
+  </p>
+</section><section id="methodology">
+  <h2>Development Methodology</h2>
+  <p>
+    MuseEnGen is developed using a structured multi-model AI ensemble workflow &mdash; a novel engineering
+    methodology that treats frontier AI models as specialized co-architects with strict role boundaries.
+    The workflow is applied to physiological model development, independent mathematical and
+    biological review, numerical verification and engineering implementation.
+  </p>
+
+  <div class="ensemble-grid">
+    <div class="ensemble-card">
+      <div class="role-name">Architecture Synthesis</div>
+      <p>Cross-document consistency, specification synthesis, architectural reasoning, governance. Lead coordinator across all project domains.</p>
+    </div>
+    <div class="ensemble-card">
+      <div class="role-name">Mathematical Rigor</div>
+      <p>Equation auditing, formal specification, BFO ontology correctness, conditioning error detection. Multi-round review with the architect.</p>
+    </div>
+    <div class="ensemble-card">
+      <div class="role-name">Biological Validation</div>
+      <p>Physiological plausibility, parameter range verification, clinical scenario realism, scientific accuracy against current literature.</p>
+    </div>
+    <div class="ensemble-card">
+      <div class="role-name">Engineering Feasibility</div>
+      <p>Hardware implementability, compute budget verification, RF/wireless analysis, thermal envelope compliance, deployment realism.</p>
+    </div>
+  </div>
+
+  <p>
+    A human decision-maker retains full authority over design choices and the interpretation of
+    scientific evidence. The methodology is described in the working documents below.
+  </p>
+</section><section id="claims">
+  <h2>Claims and privacy</h2>
+  <p>
+    The project maintains an explicit and public claims boundary. This is not a legal disclaimer &mdash;
+    it is an architectural commitment enforced across all specifications, external communications,
+    and user-facing outputs.
+  </p>
+
+  <div class="claims-box">
+    <div class="claims-header">Claims boundary</div>
+    <p>
+      MuseEnGen is designed to <span class="claims-does">monitor, estimate, suggest, and support</span>.
+      It does <span class="claims-does-not">not</span> claim to
+      <span class="claims-does-not">diagnose, treat, cure, or provide medical advice</span>.
+    </p>
+    <p style="margin-bottom:0.5rem;">
+      Every hypothesis output is accompanied by uncertainty quantification. The monitoring system is
+      constitutionally non-authoritative: it provides evidence to clinicians and users, never makes
+      autonomous clinical decisions. Validation status is disclosed honestly: what has been validated
+      is stated; what has not been validated is not hidden.
+    </p>
+  </div>
+<p><strong>Privacy by design.</strong> The architecture is designed so that raw biometric waveforms remain on the edge device. Research use of personal data requires informed consent.</p></section>
+</main>
+<footer id="contact" class="site-footer">
+  <div class="footer-brand"><a class="wordmark" href="/">MuseEnGen</a><p>Ann Arbor, Michigan · 2026</p></div>
+  <div><strong>Research in development</strong><p>PHA does not diagnose, treat, or provide medical advice.</p><a href="/development.html#claims">Claims and privacy</a></div>
+  <div><strong>Contact</strong><p><a href="mailto:jeff@museengen.com">jeff@museengen.com</a></p><a href="https://github.com/museengen">GitHub</a></div>
+</footer>
+</body>
+</html>
