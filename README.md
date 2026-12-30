@@ -16,7 +16,7 @@ Existing homepage hash links, including `/#models`, are routed to their new page
 
 Research content includes:
 
-- HBM 2.0: mechanistic whole-body physiological modeling, current organ-model evidence and limitations
+- HBM 2.0: mechanistic whole-body physiological modeling, archived organ-model evidence and limitations
 - Exploratory wearable monitoring research
 - The Health Triad abstraction (Stability, Resilience, Wear)
 - System architecture (PA fast loop, MA slow loop, three-layer control hierarchy)
@@ -39,9 +39,24 @@ Static site hosted via GitHub Pages. Domain: `museengen.com` (configured via CNA
 
 The site follows the MuseEnGen Outreach Interface Contract as a design and communications requirement. Previously published wearable performance claims have been withdrawn; see the dated News correction. The intended public boundary is:
 
-- The system **monitors, estimates, suggests, and supports**
+- The system is **designed to monitor, estimate, suggest, and support**
 - It does **not** diagnose, treat, cure, or provide medical advice
-- Validation status is disclosed honestly — what has been validated is stated; what has not is not hidden
+- Distinguish design requirements, software implementation, numerical verification, physiological qualification, and intended-use validation.
+
+## Public-claims review — December 30, 2026
+
+The public organ results are historical, pinned research replays, not a rolling statement of the latest model performance. The review used model-repository main at `a0e8fa8cea1d9a0bbbadcfe3ffc1a5d6a5447c77` and the individual replay provenance. Newer research branches exist; this audit does not certify all unpublished or unmerged work.
+
+| Recorded evidence | Public scope |
+| --- | --- |
+| CV3D-039, arm E, beat 5 | Recorded cardiac traces with reconstructed circuit/display quantities; synthetic literature comparison, not measured human waveforms or clinical validation. |
+| RESP cardiopulmonary qualification 001; external benchmark 009 | Lumped-heart resting replay: numerical Q1 pass, independent physiological Q2 and native 3D-heart Q3 fail. Benchmark comparison applies only to the tested baseline and protocols. |
+| RENAL water reabsorption 081 | Archived experimental accepted high-AVP root, 363 mOsm/kg; low-AVP root not accepted, 3/12 gates within targets. |
+| CEREB cardiopulmonary coupling 056 and investigation 057 | Baseline plus four perturbations, fixed respiratory drive, not physiologically qualified; nearly flat CBF response under elevated CO₂. |
+| WBI-058 A3/A3b | Two native material-accounting steps over 4 ms; no claim of integrated physiological validation. |
+| PA Zero implementation and PA1/PA2 drafts; Model Spec v0.3.8 | Stability unavailable in PA Zero, unvalidated reserve, legacy session load not chronic Wear; forecasts and later PA stages are research plans. |
+
+**When posting new results or regenerating a viewer:** retain the exact experiment ID and provenance; distinguish recorded from reconstructed or illustrative quantities; retain failed gates and comparison baselines; do not relabel ranking statistics as accuracy, numerical checks as physiological qualification, or historical runs as current model status. Do not promote a roadmap objective to an implemented or validated capability. Check the claim against source and retained evidence before publication. Keep the qualification notices and direct navigation links in generated viewer headers.
 
 ## Contact
 

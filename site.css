@@ -623,3 +623,10 @@ section+section:not(.story-section) {border-top:1px solid var(--rule)}
 .pha-model-preview figcaption a {font-weight:700;font-size:.88rem}
 .pha-intro::after {content:"";display:block;clear:both}
 @media (max-width:680px) {.pha-model-preview {float:none;width:100%;max-width:360px;margin:0 0 1.15rem}}
+
+/* Neutral, high-contrast typography. Scientific simulation palettes are independent. */
+:root {--accent:#363636;--accent-light:#4d4d4d;--ink:#252525;--muted:#525252;--triad-s:#424242;--triad-r:#424242;--triad-w:#424242;}
+:root[data-theme="dark"] {--accent:#d3d3d3;--accent-light:#c2c2c2;--ink:#e5e5e5;--muted:#bcbcbc;--triad-s:#bdbdbd;--triad-r:#bdbdbd;--triad-w:#bdbdbd;}
+.claims-does,.claims-does-not,.ensemble-card .role-name {color:var(--ink);}
+.pha-status {max-width:var(--max-w);margin:0 auto 1.25rem;}
+@media(max-width:680px){.pha-status{margin-inline:1rem}}

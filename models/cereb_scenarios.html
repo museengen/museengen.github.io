@@ -119,11 +119,12 @@ header{z-index:4}
 <div id="loading">Loading CEREB run…</div>
 <header>
   <div class="model-header-nav">
-    <a class="model-back" href="/#models"><span aria-hidden="true">&larr;</span> Back to models</a>
+    <a class="model-back" href="/explore.html#models"><span aria-hidden="true">&larr;</span> Back to models</a>
     <button type="button" class="meg-math-open" aria-haspopup="dialog" aria-controls="meg-math-guide" onclick="document.getElementById('meg-math-guide').showModal()">Mathematics</button>
-    <div class="eyebrow">MuseEnGen · CEREB · coupled to RESP–CV3D</div>
+    <div class="eyebrow">MuseEnGen · archived CEREB-056 · fixed respiratory drive</div>
   </div>
-  <h1>Brain perfusion — five challenges</h1>
+  <h1>Brain perfusion — five scenarios</h1>
+  <div class="prov">Resting baseline and four perturbations; physiological qualification did not pass.</div>
   <div class="prov" id="prov"></div>
 </header>
 <div id="details"></div>
@@ -356,7 +357,7 @@ function renderDetails() {
   const ck = PV.checks, fmt = (v) => (Array.isArray(v) ? (v.length > 6 ? `${v.length} values` : v.map((x) => +(+x).toFixed(4)).join(' / ')) : +(+v).toFixed(5));
   const st = PV.standing_067;
   $('#details').innerHTML =
-    `<b>Standing.</b> CEREB-056 is not merged, not FULLY_COUPLED and not physiologically qualified (arterial glucose, lactate and activity are prescribed; the chemoreflex is open here, drive held). CEREB-057 re-ran REST and HYPERCAPNIA and reproduced these runs bitwise. These are the most recent <i>committed</i> CEREB time series: lanes 058–067 changed the model and did not commit their raw runs; the latest, CEREB-067, is a static construction (integration run: ${st.integration_run}) with Gate A <span class="warn">${st.gates.A}</span>, B–E not run.<br>` +
+    `<b>Standing.</b> CEREB-056 is not merged, not FULLY_COUPLED and not physiologically qualified (arterial glucose, lactate and activity are prescribed; the chemoreflex is open here, drive held). CEREB-057 re-ran REST and HYPERCAPNIA and reproduced these runs bitwise. These are archived CEREB-056 time series, not a statement of the current model. In the original replay’s provenance, CEREB-067 was a static construction (integration run: ${st.integration_run}) with Gate A <span class="warn">${st.gates.A}</span>, B–E not run.<br>` +
     `<b>Recorded run output</b> (0.5 s interval means, 900.5–1090 s, five scenarios from one handed-over state; exposure 910–1000 s): CBF, brain inflow/outflow, pial-artery radius, ICP, sagittal-sinus pressure and blood gases, arterial and tissue PO₂/PCO₂/pH, VO₂, ATP synthesis, the metabolic and chemical regulation signals, aortic and right-atrial pressure. The heartbeat is not resolved at this sampling; consecutive 0.5 s means alias the 1 s beat, so the page plots non-overlapping 1 s (one-beat) means at interval centres, with the raw half-second means faint behind. The readout shows the interval containing the cursor; incomplete means remain missing. The slow ICP wave that remains has the same 5.0 s spectral peak as recorded right-atrial pressure — the run's 12/min breath.<br>` +
     `<b>Schematic, not model output:</b> CEREB is one 0D cerebral mixture (1400 g) with lumped arterial, capillary, venous-sinus, jugular/vertebral and CSF compartments — the brain shape, vessel routing, carotid/vertebral and left/right splits are drawn. Pial-artery tube radius scales with the recorded radius; brain colour follows derived one-second tissue PO₂ (or PCO₂); CSF tint tracks the one-second ICP mean; blood colour follows arterial and sinus one-second means with a schematic gradient between them. Particle speed tracks recorded inflow at a schematic 6 s per route at rest, in wall-clock time while the scenario clock runs faster.<br>` +
     `<table>${ck.map((c) => `<tr><td>${c.pass ? '<span class="ok">✓</span>' : '✗'}</td><td>${esc(c.check)}</td><td class="n">${fmt(c.expected)}</td><td class="n">${fmt(c.got)}</td></tr>`).join('')}</table>` +
@@ -366,7 +367,7 @@ function setProv() {
   const ck = PV.checks, ok = ck.filter((c) => c.pass).length;
   $('#prov').innerHTML =
     `<b>Model:</b> CEREB native (1400 g) as a parallel systemic branch of the RESP–CV3D circuit — pial regulation, capillary O₂ chain and metabolism, sinus/jugular/vertebral drainage, CSF and ICP.<br>` +
-    `<b>Runs:</b> CEREB-056, five 190 s challenges. Not merged; <span class="warn">not physiologically qualified</span>; most recent committed CEREB series. ` +
+    `<b>Runs:</b> CEREB-056, five 190 s scenarios (rest plus four perturbations). Not merged; <span class="warn">not physiologically qualified</span>; archived CEREB-056 series. ` +
     `<span class="ok">${ok}/${ck.length} checks pass</span> · <a id="detailsLink">details</a>`;
   $('#detailsLink').onclick = () => { const d = $('#details'); const on = d.style.display !== 'block'; if (on) renderDetails(); d.style.display = on ? 'block' : 'none'; };
 }

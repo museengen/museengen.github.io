@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=JetBrains+Mono:wght@400;500&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
 <script src="/site.js?v=20261230-hbm"></script>
-<link rel="stylesheet" href="/site.css?v=20261230-hbm">
+<link rel="stylesheet" href="/site.css?v=20261230-grey">
 </head>
 <body>
 <a class="skip-link" href="#main-content">Skip to content</a>
@@ -40,40 +40,40 @@
     from cellular and tissue dynamics to organ-level and whole-body interactions.
   </p>
 
-  <h3>Current organ-model evidence</h3>
+  <h3>Evidence from selected research runs</h3>
   <p>
-    The four <a href="#models">interactive organ visualizations</a> show selected recorded research simulations.
+    The four <a href="#models">interactive organ visualizations</a> show archived, selected research simulations, not necessarily the latest model versions.
     Their numerical checks and physiological qualification are distinct: a reproducible numerical
     solution is necessary, but is not proof that the model accurately represents human physiology.
   </p>
   <div class="evidence-wrap">
-    <table class="layer-table evidence-table" role="table" aria-label="Current organ-model evidence">
+    <table class="layer-table evidence-table" role="table" aria-label="Evidence from selected research runs">
       <colgroup><col class="evidence-model"><col class="evidence-focus"><col class="evidence-limits"></colgroup>
       <thead role="rowgroup"><tr role="row">
         <th scope="col" role="columnheader">Model</th>
         <th scope="col" role="columnheader">Research focus and demonstrated output</th>
-        <th scope="col" role="columnheader">Limits of current evidence</th>
+        <th scope="col" role="columnheader">Limits of the recorded evidence</th>
       </tr></thead>
       <tbody role="rowgroup">
         <tr role="row">
           <th scope="row" role="rowheader">CV-3D &middot; Heart</th>
-          <td role="cell"><span class="evidence-label" aria-hidden="true">Research focus and demonstrated output</span>Cardiac electrical activation, contraction, valves and circulation. The displayed beat includes recorded pressure, volume and flow waveforms.</td>
-          <td role="cell"><span class="evidence-label" aria-hidden="true">Limits of current evidence</span>The displayed CV3D-039 beat has a left-ventricular ejection time of about 184 ms, versus 316 ms in its literature reference composite. The reference is not a measured individual heart. Displayed wall motion is reconstructed; the model is not clinically validated.</td>
+          <td role="cell"><span class="evidence-label" aria-hidden="true">Research focus and demonstrated output</span>Cardiac electrical activation, contraction, valves and circulation. The displayed CV3D-039 beat combines recorded cardiac traces with reconstructed circulation quantities.</td>
+          <td role="cell"><span class="evidence-label" aria-hidden="true">Limits of the recorded evidence</span>The displayed CV3D-039 beat has a left-ventricular ejection time of about 184 ms, versus a 316 ms value from its synthetic literature reference composite (secondary tabulation, not a measured individual heart). Displayed wall motion is reconstructed; the model is not clinically validated.</td>
         </tr>
         <tr role="row">
           <th scope="row" role="rowheader">RESP &middot; Lungs</th>
-          <td role="cell"><span class="evidence-label" aria-hidden="true">Research focus and demonstrated output</span>Breathing mechanics, ventilation&ndash;perfusion, gas transport and respiratory feedback coupled to circulation.</td>
-          <td role="cell"><span class="evidence-label" aria-hidden="true">Limits of current evidence</span>The displayed resting configuration is numerically qualified, but physiological qualification remains incomplete. In external benchmark RESP-009, the R-D research baseline had one win and five losses against Pulse and no wins against simplified baselines (five losses), largely reflecting incomplete protocols and PEEP performance. No measurable comparative advantage was established.</td>
+          <td role="cell"><span class="evidence-label" aria-hidden="true">Research focus and demonstrated output</span>Breathing mechanics, ventilation&ndash;perfusion, gas transport and respiratory feedback coupled to a lumped (0D) heart and circulation.</td>
+          <td role="cell"><span class="evidence-label" aria-hidden="true">Limits of the recorded evidence</span>The displayed configuration passed numerical integration checks at rest, but failed the independent resting physiology qualification. Native 3D-heart integration did not pass its qualification gate. In external benchmark RESP-009, the R-D research baseline had one win and five losses against Pulse and no wins against simplified baselines (five losses), largely reflecting incomplete protocols and PEEP performance. No measurable comparative advantage was established.</td>
         </tr>
         <tr role="row">
           <th scope="row" role="rowheader">RENAL &middot; Kidneys</th>
-          <td role="cell"><span class="evidence-label" aria-hidden="true">Research focus and demonstrated output</span>Glomerular filtration, tubular transport, renal regulation and water reabsorption. The displayed high-vasopressin steady state produces urine at approximately 363&nbsp;mOsm/kg.</td>
-          <td role="cell"><span class="evidence-label" aria-hidden="true">Limits of current evidence</span>Below the 800&ndash;1200&nbsp;mOsm/kg concentration target. The low-vasopressin case has not converged in the displayed study.</td>
+          <td role="cell"><span class="evidence-label" aria-hidden="true">Research focus and demonstrated output</span>Glomerular filtration, tubular transport, renal regulation and water reabsorption. The archived RENAL-081 experimental high-vasopressin steady state produces urine at approximately 363&nbsp;mOsm/kg.</td>
+          <td role="cell"><span class="evidence-label" aria-hidden="true">Limits of the recorded evidence</span>Below the study’s 800&ndash;1200&nbsp;mOsm/kg concentration target; three of twelve reference gates are in range. The low-vasopressin case did not converge in that study.</td>
         </tr>
         <tr role="row">
           <th scope="row" role="rowheader">CEREB &middot; Brain</th>
-          <td role="cell"><span class="evidence-label" aria-hidden="true">Research focus and demonstrated output</span>Cerebral circulation, vascular regulation and oxygen delivery during five modeled physiological challenges.</td>
-          <td role="cell"><span class="evidence-label" aria-hidden="true">Limits of current evidence</span>Coupled research simulations are available; physiological qualification remains incomplete.</td>
+          <td role="cell"><span class="evidence-label" aria-hidden="true">Research focus and demonstrated output</span>Cerebral circulation, vascular regulation and oxygen delivery in a resting baseline and four simulated perturbations (CEREB-056).</td>
+          <td role="cell"><span class="evidence-label" aria-hidden="true">Limits of the recorded evidence</span>The displayed scenarios use fixed respiratory drive (open loop). Physiological qualification did not pass; the model produced nearly unchanged cerebral blood flow during elevated CO₂, a discrepancy investigated in CEREB-057.</td>
         </tr>
       </tbody>
     </table>
@@ -99,9 +99,9 @@
   <p>Explore recorded MuseEnGen research simulations and their evidence boundaries.</p>
   <div class="highlight-box" style="margin-top:1.35rem">
     <p class="model-note" style="margin-bottom:0.35rem;font-weight:600">RESEARCH REPLAY &middot; WBI-058</p>
-    <h3 style="margin:0 0 0.6rem;font-size:1.15rem">Integrated Whole-Body Model</h3>
-    <p style="margin:0 0 0.8rem">Explore the connected cardiovascular, respiratory, cerebral and renal models, with blood chemistry and material exchange. Replay the two accepted native integration steps and inspect the organ statistics.</p>
-    <p class="model-note" style="margin-bottom:0.8rem">The verified native replay spans 4 ms, not a complete heartbeat or breath. Renal exchange rates are held at a computed equilibrium. Illustrative motion is separately labeled. Research only; physiological qualification is incomplete.</p>
+    <h3 style="margin:0 0 0.6rem;font-size:1.15rem">Whole-body material handoff</h3>
+    <p style="margin:0 0 0.8rem">Explore an early experiment in transferring blood chemistry and material quantities between organ models. Replay two accepted native integration steps and inspect the recorded exchange quantities.</p>
+    <p class="model-note" style="margin-bottom:0.8rem">The replay verifies export and material accounting over 4 ms, not a complete heartbeat or breath. It does not contain lung airflow or cerebral metabolic trajectories, and renal exchange rates are held at a computed equilibrium. Illustrative motion is separately labeled; this is not validation of integrated physiology.</p>
     <a class="lab-link" href="/models/whole_body_replay.html">Open the whole-body replay</a>
   </div>
   <h3 style="margin:1.5rem 0 0.5rem">Research organ-model visualizations</h3>
@@ -120,9 +120,9 @@
       <a class="shot" href="models/resp_breath.html"><img src="models/thumbs/resp_breath.jpg" width="960" height="600" loading="lazy" alt="Screenshot of the Lungs and circulation model page"></a>
       <div class="body">
         <h3>Lungs &amp; circulation &mdash; one breath</h3>
-        <div class="kind">RESP&ndash;CV3D cardiopulmonary simulation</div>
-        <p>One resting breath of a two-region lung with ventilation&ndash;perfusion units and capillary chains. It runs on the CV-3D circulation with 11 organ beds and a closed chemoreflex loop. Blood oxygen is coloured through the lung and body.</p>
-        <p class="status">Numerically qualified at rest, not independently physiologically supported. In separate benchmark RESP-009, the research baseline showed no measurable comparative advantage; see the research results above.</p>
+        <div class="kind">RESP cardiopulmonary replay &middot; 0D heart</div>
+        <p>One resting breath of a two-region lung with ventilation&ndash;perfusion units and capillary chains. It uses a lumped heart and circulation with 11 organ beds and a closed chemoreflex loop, not the native 3D heart. Blood oxygen is coloured through the lung and body.</p>
+        <p class="status">Numerical integration passed at rest; independent resting physiology and native 3D-heart qualification did not. In separate benchmark RESP-009, the research baseline showed no measurable comparative advantage; see the research results above.</p>
         <a class="explore" href="models/resp_breath.html">Explore model</a>
       </div>
     </article>
@@ -130,19 +130,19 @@
       <a class="shot" href="models/renal_root.html"><img src="models/thumbs/renal_root.jpg" width="960" height="600" loading="lazy" alt="Screenshot of the Kidney model page"></a>
       <div class="body">
         <h3>Kidney &mdash; concentrating urine</h3>
-        <div class="kind">RENAL human kidney simulation</div>
+        <div class="kind">RENAL-081 &middot; experimental steady state</div>
         <p>A steady-state human kidney with six nephron classes, tubuloglomerular and myogenic control, vasa recta and regional oxygen. It follows filtrate from the glomerulus to urine under high vasopressin.</p>
-        <p class="status">Urine reaches 363 mOsm/kg, below the 800&ndash;1200 mOsm/kg target. Three of twelve reference gates are in range.</p>
+        <p class="status">Urine reaches 363 mOsm/kg, below the study’s 800&ndash;1200 mOsm/kg target. Three of twelve reference gates are in range.</p>
         <a class="explore" href="models/renal_root.html">Explore model</a>
       </div>
     </article>
     <article class="model-card">
       <a class="shot" href="models/cereb_scenarios.html"><img src="models/thumbs/cereb_scenarios.jpg" width="960" height="600" loading="lazy" alt="Screenshot of the Brain perfusion model page"></a>
       <div class="body">
-        <h3>Brain perfusion &mdash; five challenges</h3>
+        <h3>Brain perfusion &mdash; five scenarios</h3>
         <div class="kind">CEREB cerebral circulation simulation</div>
-        <p>A brain circulation coupled to the RESP&ndash;CV3D model, run through five challenges: rest, 5% inspired CO<sub>2</sub>, 12% inspired O<sub>2</sub>, 1.5&times; activity and a 25% fall in LV function. It shows pial vessel regulation, tissue oxygen, venous drainage and intracranial pressure.</p>
-        <p class="status">The physiology is not yet qualified. The brain shape and vessel routing are schematic.</p>
+        <p>A brain circulation coupled to the RESP and lumped cardiovascular models with fixed respiratory drive: rest, 5% inspired CO<sub>2</sub>, 12% inspired O<sub>2</sub>, 1.5&times; prescribed activity and a 25% reduction in modeled LV contractility. It shows pial vessel regulation, tissue oxygen, venous drainage and intracranial pressure.</p>
+        <p class="status">Physiological qualification did not pass. The model’s near-flat cerebral blood flow response to elevated CO₂ is a known discrepancy. The brain shape and vessel routing are schematic.</p>
         <a class="explore" href="models/cereb_scenarios.html">Explore model</a>
       </div>
     </article>
@@ -150,16 +150,16 @@
       <a class="shot" href="models/heart_cv3d.html"><img src="models/thumbs/heart_cv3d_light.svg" width="960" height="600" loading="lazy" alt="Light-background preview of the Heart model page"></a>
       <div class="body">
         <h3>Heart &mdash; one beat in 3D</h3>
-        <div class="kind">CV-3D whole-heart simulation</div>
-        <p>One beat of a finite-element biventricular heart model coupled to a 0D circulation of atria, valves and vessels. It shows pressure, volume and flow waveforms, valve timing and 0D gauges against a literature human reference beat.</p>
-        <p class="status">The ventricles are drawn on replacement display geometry, the openly licensed mean shape of Schuler &amp; Loewe (2021, CC&nbsp;BY&nbsp;4.0, after Bai et al. 2015), not on the model&rsquo;s own mesh. Wall motion is reconstructed and the activation colouring is schematic. Its aortic valve open-to-close interval is about 184 ms, shorter than the 316 ms literature reference composite. This mechanistic single-beat simulation is distinct from the earlier exploratory Cardio risk model, whose validation claims have been withdrawn.</p>
+        <div class="kind">CV3D-039 &middot; recorded research beat</div>
+        <p>One beat of a finite-element biventricular heart model coupled to a 0D circulation of atria, valves and vessels. It shows recorded cardiac traces, reconstructed circuit quantities, valve timing and a synthetic literature reference beat.</p>
+        <p class="status">The ventricles are drawn on replacement display geometry, the openly licensed mean shape of Schuler &amp; Loewe (2021, CC&nbsp;BY&nbsp;4.0, after Bai et al. 2015), not on the model&rsquo;s own mesh. Wall motion is reconstructed and the activation colouring is schematic. Its aortic valve open-to-close interval is about 184 ms, shorter than the 316 ms secondary literature reference value. This mechanistic single-beat simulation is distinct from the earlier exploratory Cardio risk model, whose validation claims have been withdrawn.</p>
         <a class="explore" href="models/heart_cv3d.html">Explore model</a>
       </div>
     </article>
   </div>
   <p class="model-note">For live teaching simulations and cellular mechanism explainers, visit <a href="/research.html#education">Science &amp; Education</a>.</p>
   <p class="model-note">
-    The model pages open separately and need WebGL. They load the three.js library from the jsDelivr CDN.
+    The organ-model pages open separately and use WebGL for interactive 3D rendering; static previews are available if rendering fails. They load the three.js library from the jsDelivr CDN.
   </p>
 </section>
 </main>

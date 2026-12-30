@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=JetBrains+Mono:wght@400;500&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
 <script src="/site.js?v=20261230-hbm"></script>
-<link rel="stylesheet" href="/site.css?v=20261230-hbm">
+<link rel="stylesheet" href="/site.css?v=20261230-grey">
 </head>
 <body>
 <a class="skip-link" href="#main-content">Skip to content</a>
@@ -26,9 +26,9 @@
 <section class="wide" id="roadmap">
   <p>At MuseEnGen, we are developing PHA to help us understand how our bodies maintain balance, how they respond to change and what we can learn from those responses. We are pursuing this in three stages, building on our Human Body Model (HBM).</p>
   <div class="roadmap-stages">
-    <article class="stage"><h2>PA1</h2><h3>Observing physiological response</h3><p>Heart rate, heart rate variability, core temperature estimates, activity and sleep give us a window into how the body responds to everyday demands. Our initial research focuses on learning from these observations and forecasting recovery.</p></article>
+    <article class="stage"><h2>PA1</h2><h3>Observing physiological response</h3><p>Heart rate, heart rate variability, core temperature estimates, activity and sleep give us a window into how the body responds to everyday demands. Our initial PA1 forecast research is limited to recovery following standardized cycling exercise. Longer-horizon forecasts, including 6-, 12- and 24-hour recovery, are research targets to be tested against measurements and simpler predictors.</p></article>
     <article class="stage"><h2>PA2</h2><h3>Understanding cardiovascular function</h3><p>A heart rate tells us how often the heart beats, but not how effectively it delivers blood to the body. By combining additional physiological measurements with models of the heart and circulation, we aim to better understand cardiac function and estimate how well blood and oxygen are being delivered to the brain.</p></article>
-    <article class="stage"><h2>PA3</h2><h3>Observing the brain</h3><p>We plan to add EEG, which records the brain’s electrical activity, and study how it relates to the body’s physiological state. This will help us investigate the relationship between circulation, recovery, sleep, alertness and brain function.</p></article>
+    <article class="stage"><h2>PA3</h2><h3>Observing the brain</h3><p>We plan to add EEG, which records the brain’s electrical activity, and study how it relates to the body’s physiological state. We aim to investigate the relationship between circulation, recovery, sleep, alertness and brain function.</p></article>
   </div>
   <p class="status-note">These are development stages, not validated capabilities or product release commitments. Measured signals, model estimates and forecasts are distinct; coverage and uncertainty matter.</p>
   <p>Each stage builds on evidence from the preceding work. We compare predictions with observations, test our models, and refine what we understand. PHA is being developed to inform your decisions, not to diagnose or replace your clinician.</p>
@@ -51,43 +51,38 @@
     </div>
     <div class="triad-card resilience">
       <div class="label">Homeostatic Reserve</div>
-      <p><strong>Resilience.</strong> The capacity to absorb physiological perturbations and restore homeostasis. A nonlinear sigmoid models how reserve declines with increasing allostatic load, representing the potential for rapid loss of regulatory capacity near a critical load.</p>
+      <p><strong>Resilience.</strong> The capacity to absorb physiological perturbations and restore homeostasis. The proposed nonlinear sigmoid represents the hypothesis that reserve can decline rapidly as chronic allostatic load increases. The current prototype does not provide a validated or authoritative estimate of reserve.</p>
     </div>
     <div class="triad-card wear">
       <div class="label">Allostatic Load</div>
       <p><strong>Wear.</strong> The intended chronic measure of cumulative regulatory burden, distinct from short-term physiological strain. It is a model estimate, not a direct measurement of accumulated structural damage. Longitudinal estimation and validation remain development objectives.</p>
     </div>
   </div>
-<p class="status-note">The Health Triad is a research framework. Chronic Wear is not yet a validated measurement; the amended design separates acute strain from chronic load.</p></section><section id="architecture">
+<p class="status-note">The Health Triad is a research framework, not a validated health assessment. PA Zero’s existing load accumulator is a short-term, session-level proxy, not a measurement of chronic Wear. The design separates acute strain from chronic load; longitudinal implementation and validation are still required.</p></section><section id="architecture">
   <h2>Architecture</h2>
   <p>
-    The system separates into two complementary loops. <strong>PA</strong> (the fast loop) runs real-time
-    state estimation on edge hardware &mdash; Unscented Kalman Filter banks estimating latent physiological
-    states across coupled subsystems. <strong>MA</strong> (the slow loop) performs longitudinal adaptation
-    and causal reasoning, consuming shadow estimator outputs as read-only evidence bundles and generating
-    uncertainty-quantified hypotheses about physiological trajectory. MA is constitutionally non-authoritative
-    &mdash; it cannot override PA safety decisions.
+    The proposed architecture separates two complementary loops. <strong>PA</strong> (the fast loop) is intended to estimate physiological state locally. The PA Zero research prototype implements a three-state Unscented Kalman Filter, not a complete whole-body filter bank. <strong>MA</strong> (the slow loop) is intended for longitudinal modeling and causal hypothesis evaluation using read-only evidence and uncertainty-qualified estimates. A design invariant prohibits MA from gating the PA fast loop or overriding its safety decisions.
   </p>
 
   <div class="table-wrap"><table class="layer-table">
     <thead>
-      <tr><th>Layer</th><th>Latency</th><th>Function</th></tr>
+      <tr><th>Layer</th><th>Intended role</th><th>Development status</th></tr>
     </thead>
     <tbody>
       <tr>
         <td>L1 &mdash; MCU</td>
-        <td>&lt; 2 ms</td>
-        <td>Hard real-time deterministic safety. Threshold-based. Cannot be overridden by higher-level software.</td>
+        <td>Independent deterministic safety checks</td>
+        <td>Design requirement; not a claim of verified deployed timing or safety performance.</td>
       </tr>
       <tr>
         <td>L2 &mdash; Edge</td>
-        <td>&lt; 20 ms</td>
-        <td>UKF filter bank. Experimental Health Triad computations. Experimental shadow estimator producing mechanism activation estimates with uncertainty.</td>
+        <td>Local physiological state estimation</td>
+        <td>Experimental PA Zero estimator; full Health Triad and whole-body forecasting are not established.</td>
       </tr>
       <tr>
         <td>L3 &mdash; Cloud</td>
-        <td>Hours&ndash;months</td>
-        <td>Longitudinal modeling. Bounded prior updates. Ontology-grounded reasoning (BFO 2020 / SDAO). 12 disease disposition chains + 1 behavioral chain, all ensemble-reviewed.</td>
+        <td>Longitudinal modeling and bounded prior updates</td>
+        <td>Research architecture; no fast-loop authority or validated individualized forecasting service.</td>
       </tr>
     </tbody>
   </table></div>
@@ -95,14 +90,12 @@
   <h3>Design invariants</h3>
   <p>
     The MCU safety loop is designed to be deterministic and independent. The PHA architecture is designed for local processing of raw biometric waveforms.
-    When the model&rsquo;s uncertainty increases, the system&rsquo;s autonomy contracts &mdash; it does less, not more.
-    The safety policy is deontological, not consequentialist: certain actions are prohibited regardless of
-    expected utility. Every MA parameter update flows through a rate-limited safety interface with hard bounds.
+    The design requires authority to contract as uncertainty increases. Certain actions are prohibited regardless of expected utility, and the design requires MA parameter updates to pass through a rate-limited, bounded safety interface. These are architectural requirements, not demonstrations of end-to-end deployed behavior.
   </p>
 </section><section id="methodology">
   <h2>Development Methodology</h2>
   <p>
-    MuseEnGen is developed using a structured multi-model AI ensemble workflow &mdash; a novel engineering
+    MuseEnGen is developed using a structured multi-model AI ensemble workflow &mdash; an engineering
     methodology that treats frontier AI models as specialized co-architects with strict role boundaries.
     The workflow is applied to physiological model development, independent mathematical and
     biological review, numerical verification and engineering implementation.
@@ -118,7 +111,7 @@
       <p>Equation auditing, formal specification, BFO ontology correctness, conditioning error detection. Multi-round review with the architect.</p>
     </div>
     <div class="ensemble-card">
-      <div class="role-name">Biological Validation</div>
+      <div class="role-name">Biological Review</div>
       <p>Physiological plausibility, parameter range verification, clinical scenario realism, scientific accuracy against current literature.</p>
     </div>
     <div class="ensemble-card">
@@ -134,9 +127,7 @@
 </section><section id="claims">
   <h2>Claims and privacy</h2>
   <p>
-    The project maintains an explicit and public claims boundary. This is not a legal disclaimer &mdash;
-    it is an architectural commitment enforced across all specifications, external communications,
-    and user-facing outputs.
+    The project defines a public claims boundary for specifications, external communications and user-facing outputs. We distinguish proposed capabilities, software implementation, numerical verification and validation for a specific intended use.
   </p>
 
   <div class="claims-box">
@@ -148,9 +139,7 @@
     </p>
     <p style="margin-bottom:0.5rem;">
       The design requires uncertainty quantification for hypothesis outputs. The monitoring system is
-      constitutionally non-authoritative: it provides evidence to clinicians and users, never makes
-      autonomous clinical decisions. Validation status is disclosed honestly: what has been validated
-      is stated; what has not been validated is not hidden.
+      designed to be non-authoritative: it is intended to inform users, not make autonomous clinical decisions. PHA is research in development; we do not claim a validated clinical monitoring or prediction service.
     </p>
   </div>
 <p><strong>Privacy by design.</strong> PHA is being designed for local processing of raw biometric waveforms. Separate research capture tools can transfer raw physiological signals to a designated receiver under an authorized research protocol. Research use of personal data requires informed consent.</p></section>
@@ -166,7 +155,7 @@
 <section id="documents">
   <h2>Working Documents</h2>
   <p>
-    The following are working-document topics, not peer-reviewed or publicly released papers. They are listed for context, not as downloadable publications. Preprints with equations, parameters and reproducible code are in preparation.
+    The following are working-document topics, not peer-reviewed or publicly released papers. They are listed for context, not as downloadable publications. Publication of preprints with equations, parameters and reproducible code is a goal.
   </p>
 
   <div class="pub-list">
@@ -184,16 +173,15 @@
     </div>
 
     <div class="pub-entry">
-      <div class="pub-title">Self-Calibrating Wearable Monitoring Across Clinical Populations</div>
+      <div class="pub-title">Exploratory Wearable Monitoring Studies</div>
       <div class="pub-meta">
-        Jeff Hall &middot; 2026 &middot; Validation paper
+        Jeff Hall &middot; 2026 &middot; Research topic
         <span class="pub-tag">Exploratory</span>
         <span class="pub-tag">In preparation</span>
       </div>
       <p class="pub-desc">
         Earlier exploratory work using five clinical datasets and multiple sensor modalities.
-        The study investigates how observation quality affects confidence in physiological state estimation.
-        The reported pilot outcomes do not constitute clinical validation.
+        The earlier performance claims were withdrawn after source-code review; these analyses do not establish wearable prediction performance or clinical validation.
       </p>
     </div>
 
@@ -206,7 +194,7 @@
       <p class="pub-desc">
         A workflow pattern for engineering teams using multiple AI models as specialized co-architects.
         Role-specific preambles, single-source-of-truth hierarchies, ADR governance, version currency gates.
-        Domain-independent &mdash; applicable to any specification-intensive engineering project.
+        The workflow is intended for specification-intensive engineering projects.
       </p>
     </div>
 
