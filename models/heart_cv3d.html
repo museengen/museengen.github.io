@@ -219,22 +219,7 @@ header{z-index:4}
 <div id="circuit"></div>
 <div id="labels"></div>
 <div id="loading">Loading 3D ventricles…</div>
-<script>
-// Report failures on the actual page, including dependency (three.js CDN) loading failures.
-window.addEventListener('error', (e) => {
-  if (!e.message && e.target?.tagName !== 'SCRIPT') return;
-  const el = document.getElementById('loading');
-  if (!el) return;
-  el.style.display = 'grid'; el.style.zIndex = '20'; el.style.pointerEvents = 'none';
-  el.textContent = 'Viewer error: ' + (e.message || 'JavaScript module could not load; check network or browser console.');
-}, true);
-window.addEventListener('unhandledrejection', (e) => {
-  const el = document.getElementById('loading');
-  if (!el) return;
-  el.style.display = 'grid'; el.style.zIndex = '20';
-  el.textContent = 'Viewer error: ' + String(e.reason?.message || e.reason);
-});
-</script>
+<script src="/model-fallback.js?v=20261230" data-preview="/models/thumbs/heart_cv3d_light.svg" data-title="Heart — one recorded beat" data-alt="Heart — one recorded beat static research preview" data-caption="Static CV-3D preview. Display geometry and wall motion are reconstructed; not a personalized or clinically validated model."></script>
 
 <header>
   <div class="model-header-nav">
@@ -420,6 +405,7 @@ const canvas = $('#gl');
 let renderer;
 try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); }
 catch (e) { $('#loading').textContent = 'WebGL is not available in this browser.'; throw e; }
+if (renderer.debug && "onShaderError" in renderer.debug) { renderer.debug.onShaderError = () => window.megShowModelFallback?.("WebGL shader compilation failed."); }
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.setClearColor(0x000000, 0);
 const scene = new THREE.Scene();
