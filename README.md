@@ -37,7 +37,7 @@ Static site hosted via GitHub Pages. Domain: `museengen.com` (configured via CNA
 
 ## Claims boundary
 
-The site follows the MuseEnGen Outreach Interface Contract as a design and communications requirement. Previously published wearable performance claims have been withdrawn; see the dated News correction. The intended public boundary is:
+The site follows the MuseEnGen Outreach Interface Contract as a design and communications requirement. The intended public boundary is:
 
 - The system is **designed to monitor, estimate, suggest, and support**
 - It does **not** diagnose, treat, cure, or provide medical advice
