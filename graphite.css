@@ -1,0 +1,49 @@
+/* Shared neutral typography; deliberately does not recolor model data, diagram fills,
+   waveform series, or warning indicators. Light mode uses graphite; dark mode uses
+   light neutral grey for contrast. */
+html[data-meg-ui="main"] {
+  --paper:#fff; --paper-warm:#f3f3f3; --ink:#303030; --muted:#494949;
+  --accent:#292929; --accent-light:#3b3b3b; --rule:#dadada; --code-bg:#ededed;
+  --triad-s:#414141; --triad-r:#414141; --triad-w:#414141;
+}
+html[data-meg-ui="main"][data-theme="dark"] {
+  --paper:#171717; --paper-warm:#242424; --ink:#e1e1e1; --muted:#bfbfbf;
+  --accent:#dadada; --accent-light:#ccc; --rule:#414141; --code-bg:#303030;
+  --triad-s:#aaa; --triad-r:#aaa; --triad-w:#aaa;
+}
+html[data-meg-ui="main"] .site-nav ul a,
+html[data-meg-ui="main"] .tagline,
+html[data-meg-ui="main"] .closing,
+html[data-meg-ui="main"] .path-card span,
+html[data-meg-ui="main"] .model-card .explore {color:var(--accent)}
+html[data-meg-ui="organ"] {--ink:#303030; --mute:#505050; --dim:#666}
+html[data-meg-ui="organ"] body.dark {--ink:#e1e1e1;--mute:#bfbfbf;--dim:#a0a0a0}
+html[data-meg-ui="organ"] .ok,
+html[data-meg-ui="organ"] .prov .ok,
+html[data-meg-ui="organ"] #details .ok,
+html[data-meg-ui="organ"] body.dark .ok {color:var(--ink);font-weight:600}
+html[data-meg-ui="whole"] {--txt:#e1e1e1;--muted:#bfbfbf}
+html[data-meg-ui="whole"] .eyebrow,
+html[data-meg-ui="whole"] .clock,
+html[data-meg-ui="whole"] .link,
+html[data-meg-ui="whole"] button.active,
+html[data-meg-ui="whole"] .tag:not(.warn) {color:var(--txt)}
+html[data-meg-ui="sarcomere"]:not([data-theme="dark"]) {--fg:#303030;--muted:#505050}
+@media (prefers-color-scheme: dark) {
+  html[data-meg-ui="sarcomere"]:not([data-theme="light"]) {--fg:#e1e1e1;--muted:#bfbfbf}
+}
+html[data-meg-ui="sarcomere"][data-theme="dark"] {--fg:#e1e1e1;--muted:#bfbfbf}
+html[data-meg-ui="lab"] {--ink:#e1e1e1;--muted:#bfbfbf}
+html[data-meg-ui="lab"][data-skin="steam"] {--ink:#e1e1e1;--muted:#bfbfbf}
+html[data-meg-ui="lab"] .kv b.ok,
+html[data-meg-ui="lab"] .pillar[data-s="ok"] .big,
+html[data-meg-ui="lab"] .exp .opts button.right,
+html[data-meg-ui="lab"] .ck .pass {color:var(--ink)}
+html[data-meg-ui="lab"][data-skin="steam"] .seg button[aria-pressed="true"],
+html[data-meg-ui="lab"][data-skin="steam"] .clock,
+html[data-meg-ui="lab"][data-skin="steam"] .ctl output,
+html[data-meg-ui="lab"][data-skin="steam"] .notes .eq,
+html[data-meg-ui="lab"][data-skin="steam"] .exp .res .nums {color:var(--ink);text-shadow:none}
+html[data-meg-ui] #meg-math-guide .mm-top span,
+html[data-meg-ui] #meg-math-guide h3,
+html[data-meg-ui] #meg-math-guide a {color:#d6d6d6}
