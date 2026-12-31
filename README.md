@@ -7,7 +7,7 @@ Public website for [MuseEnGen](https://museengen.com) — Personal Health Avatar
 A PHA-first public site with five destinations. Shared navigation, light/dark theme, and responsive styles are in `site.css` and `site.js`. 
 
 - `index.html`: Jeff Hall's PHA messaging v0.9, forecast/outcome loop and Health Triad.
-- `explore.html`: Human Body Model: research results, evidence and recorded organ and whole-body research replays.
+- `explore.html`: Human Body Model: research results, evidence, recorded organ and whole-body research replays, and a planned invitation-only Participatory Research section.
 - `research.html`: Science & Education: the Human Body Model Lab and cellular mechanism explorer.
 - `development.html`: PHA1–PHA3 development roadmap, Health Triad, architecture, methodology, claims and privacy, wearable research, and working documents.
 - `about.html`: founder, mission, news and contact.
