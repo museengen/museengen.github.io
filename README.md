@@ -17,7 +17,7 @@ Existing homepage hash links, including `/#models`, are routed to their new page
 Research content includes:
 
 - HBM 2.0: mechanistic whole-body physiological modeling, archived organ-model evidence and limitations
-- HBS: public name for a specified executable simulation built from an HBM configuration; existing HBM source identifiers and recorded-run names remain unchanged
+- HBS: simulation system built on HBM, with distinct configured instances, runs and result receipts; existing HBM source identifiers and recorded-run names remain unchanged
 - Participatory Research Program: planned, invitation-only model evaluation with the Quantified Self community; the site has no enrollment or data collection path
 - Exploratory wearable monitoring research
 - The Health Triad abstraction (Stability, Resilience, Wear)
