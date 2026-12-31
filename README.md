@@ -9,7 +9,7 @@ A PHA-first public site with five destinations. Shared navigation, light/dark th
 - `index.html`: Jeff Hall's PHA messaging v0.9, forecast/outcome loop and Health Triad.
 - `explore.html`: Human Body Model: research results, evidence, recorded organ and whole-body research replays, and a planned invitation-only Participatory Research section.
 - `research.html`: Science & Education: the Human Body Model Lab and cellular mechanism explorer.
-- `development.html`: PHA1–PHA3 development roadmap, Health Triad, architecture, methodology, claims and privacy, wearable research, and working documents.
+- `development.html`: HBM → HBS → PHA architecture, PHA1–PHA3 development roadmap, Health Triad, methodology, claims and privacy, wearable research, and working documents.
 - `about.html`: founder, mission, news and contact.
 
 Existing homepage hash links, including `/#models`, are routed to their new pages by `site.js`. The homepage also contains a visible model-gallery link. Previously published research and teaching pages remain intact.
@@ -17,6 +17,8 @@ Existing homepage hash links, including `/#models`, are routed to their new page
 Research content includes:
 
 - HBM 2.0: mechanistic whole-body physiological modeling, archived organ-model evidence and limitations
+- HBS: public name for a specified executable simulation built from an HBM configuration; existing HBM source identifiers and recorded-run names remain unchanged
+- Participatory Research Program: planned, invitation-only model evaluation with the Quantified Self community; the site has no enrollment or data collection path
 - Exploratory wearable monitoring research
 - The Health Triad abstraction (Stability, Resilience, Wear)
 - System architecture (PA fast loop, MA slow loop, three-layer control hierarchy)
