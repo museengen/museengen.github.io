@@ -24,7 +24,7 @@ Research content includes:
 - System architecture (PA fast loop, MA slow loop, three-layer control hierarchy)
 - AI ensemble development methodology
 - Claims boundary and privacy architecture
-- News and working document index
+- News and working document index with public working-note PDFs in `documents/` (not full internal manuscripts)
 - Interactive Physiological Models (`models/`): self-contained browser pages for the CV-3D heart, RESP lung–circulation, RENAL kidney and CEREB brain-perfusion research simulations. Each page is built from one recorded run by `tools/organ_view/*/build.py` in the model repository. The heart page (`--public-display-geometry`) draws the ventricles on the Schuler & Loewe (2021) mean biventricular shape (Zenodo doi:10.5281/zenodo.4419784, CC BY 4.0, adapted from Bai et al. 2015), not on the model's own mesh; attribution is on the page.
 
 - Human Body Model Lab (`labs/human-body-model/index.html`): standalone educational simulator with guided experiments and model behavior checks. It is separate from HBM 2.0 research and does not confer clinical validation. The reviewed source package and checks are retained separately; the deployed HTML is the tested build.

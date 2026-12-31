@@ -630,3 +630,8 @@ section+section:not(.story-section) {border-top:1px solid var(--rule)}
 .claims-does,.claims-does-not,.ensemble-card .role-name {color:var(--ink);}
 .pha-status {max-width:var(--max-w);margin:0 auto 1.25rem;}
 @media(max-width:680px){.pha-status{margin-inline:1rem}}
+
+/* Working document PDF links */
+.pub-pdf { margin: 0.65rem 0 0; font-size: 0.91rem; }
+.pub-pdf a { font-weight: 600; text-decoration: underline; text-underline-offset: 0.16em; }
+.pub-pdf-meta { color: var(--muted, inherit); }
