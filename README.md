@@ -8,6 +8,7 @@ A PHA-first public site with five destinations. Shared navigation, light/dark th
 
 - `index.html`: Jeff Hall's PHA messaging v0.9, forecast/outcome loop and Health Triad.
 - `explore.html`: Human Body Model: research results, evidence, recorded organ and whole-body research replays, and a planned invitation-only Participatory Research section.
+- `cycling-pilot.html`: proposed cycling research procedure, separate participant data choices and withdrawal limits; information only, with no enrollment or data collection.
 - `research.html`: Science & Education: the Human Body Model Lab and cellular mechanism explorer.
 - `development.html`: HBM → HBS → PHA architecture, PHA1–PHA3 development roadmap, Health Triad, methodology, claims and privacy, wearable research, and working documents.
 - `about.html`: founder, mission, news and contact.
